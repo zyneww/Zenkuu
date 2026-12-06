@@ -1,3 +1,4 @@
+import { getLocale } from 'next-intl/server'
 import { Link } from '@/i18n/navigation'
 import { getMarketCapSeriesState, MIN_POINTS_FOR_CHART } from '@zenkuu/data'
 import type { GlobalMarketStats, MarketCapPoint, SentimentIndex } from '@zenkuu/data'
@@ -47,10 +48,14 @@ export async function GlobalStatsBar({
   /* `getLocale()` a disparu avec le dernier appel qui s'en servait : le dénombrement
      de cryptomonnaies le consommait pour son `toLocaleString`, et il passe désormais
      par `Counter`, qui tient la langue lui-même côté client. */
+  const locale = await getLocale()
   const fr = await getContent()
   const t = await getPhrase()
 
   if (!stats) return null
+
+  const formatPercent1 = (value: number) =>
+    `${new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(value)}\u202f%`
 
   const btc = stats.dominance['btc']
   const eth = stats.dominance['eth']
@@ -127,7 +132,7 @@ export async function GlobalStatsBar({
 
       {typeof btc === 'number' ? (
         <Stat label={t('Dominance BTC')}>
-          <span className="tabular">{btc.toFixed(1)} %</span>
+          <span className="tabular">{formatPercent1(btc)}</span>
           <MiniTrend
             points={dominancePoints}
             field="btcDominance"
@@ -140,7 +145,7 @@ export async function GlobalStatsBar({
 
       {typeof eth === 'number' ? (
         <Stat label={t('Dominance ETH')}>
-          <span className="tabular">{eth.toFixed(1)} %</span>
+          <span className="tabular">{formatPercent1(eth)}</span>
         </Stat>
       ) : null}
 
@@ -196,13 +201,7 @@ function MiniTrend({
   label: string
   emptyLabel: string
 }) {
-  if (!ready) {
-    return (
-      <span className="text-micro font-normal text-ink-muted" title={emptyLabel}>
-        {emptyLabel}
-      </span>
-    )
-  }
+  if (!ready) return null
 
   const values = points
     .map((point) => point[field])

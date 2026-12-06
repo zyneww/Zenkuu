@@ -1,3 +1,4 @@
+import { timingSafeEqual } from 'node:crypto'
 import { NextResponse } from 'next/server'
 
 import { claimAnonymousData, createSession, hashToken, upsertAccount } from '@zenkuu/db'
@@ -90,7 +91,12 @@ export async function GET(
    * pouvoir servir un retour X, sans quoi les portées demandées à l'un
    * autoriseraient une session obtenue de l'autre.
    */
-  if (stored.state !== state || stored.provider !== id || !stored.verifier) {
+  const storedStateBuf = Buffer.from(stored.state ?? '')
+  const stateBuf = Buffer.from(state)
+  const stateMatches =
+    storedStateBuf.length === stateBuf.length && timingSafeEqual(storedStateBuf, stateBuf)
+
+  if (!stateMatches || stored.provider !== id || !stored.verifier) {
     return redirectWith(home, 'invalide')
   }
 

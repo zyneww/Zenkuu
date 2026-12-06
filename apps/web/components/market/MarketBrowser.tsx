@@ -623,7 +623,21 @@ export function MarketBrowser({
       value={query}
       onChange={setQuery}
       subject={
-        universe === 'actions' ? 'actions' : universe === 'devises' ? 'devises' : 'cryptomonnaies'
+        universe === 'actions'
+          ? 'actions'
+          : universe === 'devises'
+            ? 'devises'
+            : tableProps.assetClass === 'stock'
+              ? 'actions'
+              : tableProps.assetClass === 'forex'
+                ? 'devises'
+                : tableProps.assetClass === 'etf'
+                  ? 'ETF'
+                  : tableProps.assetClass === 'index'
+                    ? 'indices'
+                    : tableProps.assetClass === 'commodity'
+                      ? 'matières premières'
+                      : 'cryptomonnaies'
       }
     />
   ) : (

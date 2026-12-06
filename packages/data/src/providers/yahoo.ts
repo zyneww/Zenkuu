@@ -246,7 +246,13 @@ function toMarketAsset(
     asset.sparkline7d = kept
     asset.sparklineSpanDays = Math.round((kept.length / 5) * 7)
   }
-  if (meta.regularMarketVolume !== undefined) asset.volume24h = meta.regularMarketVolume
+  /* Yahoo publie `regularMarketVolume` en NOMBRE DE TITRES échangés, alors que
+     `MarketAsset.volume24h` est affiché en montant monétaire (`<Money />`) comme sur
+     la crypto. Multiplier par le cours convertit le volume en valeur échangée dans la
+     devise de cotation. */
+  if (meta.regularMarketVolume !== undefined && Number.isFinite(meta.regularMarketVolume)) {
+    asset.volume24h = meta.regularMarketVolume * price
+  }
   if (meta.regularMarketDayHigh !== undefined) asset.high24h = meta.regularMarketDayHigh
   if (meta.regularMarketDayLow !== undefined) asset.low24h = meta.regularMarketDayLow
   if (meta.fiftyTwoWeekHigh !== undefined) asset.ath = meta.fiftyTwoWeekHigh

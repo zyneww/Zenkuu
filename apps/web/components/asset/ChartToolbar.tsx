@@ -1012,7 +1012,7 @@ export function ChartToolbar(props: ChartToolbarProps) {
           éteindre, et `invisible` pour retirer le contenu au pointeur (l'opacité seule
           le laisse cliquable, `inert` ne couvrant que le clavier).
         */
-        className={`flex min-w-0 flex-1 justify-end transition-opacity duration-300 ease-out ${
+        className={`ml-auto flex max-w-full justify-end transition-opacity duration-300 ease-out ${
           external ? 'invisible opacity-0' : 'visible opacity-100'
         }`}
       >

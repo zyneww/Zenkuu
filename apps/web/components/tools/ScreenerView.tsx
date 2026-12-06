@@ -563,7 +563,7 @@ export function ScreenerView({
         />
       ) : (
         <div className="overflow-x-auto rounded-card">
-          <table className="w-full border-collapse text-sm sm:min-w-[46rem]">
+          <table className="w-full border-collapse text-sm">
             <caption className="sr-only">
               {t('Résultats du filtre — colonnes « {set} »').replace(
                 '{set}',
@@ -655,7 +655,7 @@ export function ScreenerView({
                     {index + 1}
                   </td>
 
-                  <th scope="row" className="px-3 py-2.5 text-left font-normal">
+                  <th scope="row" className="max-w-[14rem] px-3 py-2.5 text-left font-normal">
                     <Identity row={row} />
                   </th>
 
@@ -775,7 +775,7 @@ function Identity({ row }: { row: ScreenerRow }) {
   if (!row.href) return <span className="flex min-w-0 items-center gap-3">{body}</span>
 
   return (
-    <Link href={row.href} className="flex min-w-0 items-center gap-3">
+    <Link href={row.href} prefetch={false} className="flex min-w-0 items-center gap-3">
       {body}
     </Link>
   )
@@ -816,7 +816,13 @@ function Cell({ column, row }: { column: ScreenerColumn; row: ScreenerRow }) {
     case 'moneyCompact':
       return <Money value={value} {...(row.currency ? { from: row.currency } : {})} compact />
     case 'change':
-      return <ChangeBadge value={value} size="sm" />
+      return (
+        <ChangeBadge
+          value={value}
+          size="sm"
+          {...(column.key === 'change24h' ? {} : { periodLabel: column.label })}
+        />
+      )
     case 'percent':
       return (
         <>

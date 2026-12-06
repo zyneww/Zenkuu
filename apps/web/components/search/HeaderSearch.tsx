@@ -140,7 +140,7 @@ export function HeaderSearch({ onOpenOverlay }: { onOpenOverlay: () => void }) {
         label={t('open')}
         tooltip={false}
         icon={Search}
-        className="md:hidden"
+        className="md:hidden xl:inline-flex 2xl:hidden"
       />
 
       {/* ── ÉCRAN LARGE : le champ et son tiroir ───────────────────────────── */}
@@ -154,7 +154,7 @@ export function HeaderSearch({ onOpenOverlay }: { onOpenOverlay: () => void }) {
         `shouldFilter={false}` : la recherche est faite par le serveur. Voir la note
         de `SearchResults`, qui vaut pour les deux surfaces.
       */}
-      <Command shouldFilter={false} className="hidden bg-transparent md:block">
+      <Command shouldFilter={false} className="hidden bg-transparent md:block xl:hidden 2xl:block">
         <Popover
           open={focused}
           onOpenChange={(next) => {

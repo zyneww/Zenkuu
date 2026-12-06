@@ -1,3 +1,4 @@
+import { timingSafeEqual } from 'node:crypto'
 import { NextResponse, type NextRequest } from 'next/server'
 
 import { getNews } from '@zenkuu/data'
@@ -58,7 +59,14 @@ export async function GET(request: NextRequest) {
     )
   }
 
-  if (request.headers.get('authorization') !== `Bearer ${secret}`) {
+  const provided = request.headers.get('authorization') ?? ''
+  const expected = `Bearer ${secret}`
+  const providedBuf = Buffer.from(provided)
+  const expectedBuf = Buffer.from(expected)
+  if (
+    providedBuf.length !== expectedBuf.length ||
+    !timingSafeEqual(providedBuf, expectedBuf)
+  ) {
     return NextResponse.json({ ok: false, reason: 'Non autorisé.' }, { status: 401 })
   }
 

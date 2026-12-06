@@ -1,6 +1,6 @@
 import type { ComponentType } from 'react'
 
-import { getTranslations } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
 
 import {
   ChevronDown,
@@ -917,6 +917,7 @@ export async function AssetPriceCard({
    */
   price: React.ReactNode
 }) {
+  const locale = await getLocale()
   const t = await getTranslations('metric')
   /* Deux traducteurs, et il en faut deux : `t` lit le catalogue next-intl, dont
      les clés sont des chemins (`metric.price.label`) ; `phrase` lit la table de
@@ -1120,7 +1121,11 @@ export async function AssetPriceCard({
         {asset.change24h !== undefined ? (
           <span>
             <span aria-hidden="true">{asset.change24h >= 0 ? '↑' : '↓'} </span>
-            {Math.abs(asset.change24h).toFixed(2)} %
+            {new Intl.NumberFormat(locale, {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            }).format(Math.abs(asset.change24h))}
+            {'\u202f%'}
           </span>
         ) : null}
       </p>

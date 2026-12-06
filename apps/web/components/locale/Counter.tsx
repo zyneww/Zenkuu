@@ -61,15 +61,26 @@ export function Counter({
     }
   }, [locale])
 
+  const formatted = useMemo(
+    () =>
+      new Intl.NumberFormat(locale, {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals,
+      }).format(value),
+    [locale, decimals, value],
+  )
+
   return (
-    <AnimatedCounter
-      value={value}
-      decimals={decimals}
-      separator={groupe}
-      decimalSeparator={decimale}
-      /* `tabular` : sans chiffres à chasse fixe, un compteur qui s'anime fait danser
-         la largeur de ses voisins à chaque image. */
-      className={className ? `tabular ${className}` : 'tabular'}
-    />
+    <span className={className ? `tabular ${className}` : 'tabular'}>
+      <span className="sr-only">{formatted}</span>
+      <span aria-hidden="true">
+        <AnimatedCounter
+          value={value}
+          decimals={decimals}
+          separator={groupe}
+          decimalSeparator={decimale}
+        />
+      </span>
+    </span>
   )
 }

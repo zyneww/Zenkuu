@@ -391,7 +391,7 @@ export function NavMenus({ menus }: { menus: NavMenu[] }) {
                 d'un pixel appareil, soit 0,31 px CSS — trois fois moins que l'écart
                 qu'il corrige. */}
             <NavigationMenuLink asChild className="px-2 pt-[9px] pb-[7px] text-[13px] font-semibold leading-[1.425] text-ink-muted hover:text-ink">
-                <Link href={menu.href}>{t(menu.label)}</Link>
+                <Link href={menu.href} prefetch={false}>{t(menu.label)}</Link>
               </NavigationMenuLink>
             </NavigationMenuItem>
           ) : (
@@ -492,6 +492,7 @@ function MenuColumns({ menu }: { menu: NavMenu }) {
                   {item.ready && item.href ? (
                     <Link
                       href={item.href}
+                      prefetch={false}
                       /*
                        * LA DESCRIPTION PASSE EN INFOBULLE NATIVE.
                        *
