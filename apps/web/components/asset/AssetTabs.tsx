@@ -239,7 +239,7 @@ export function AssetTabs({ assetClass, id }: { assetClass: AssetClass; id: stri
          table — c'est le libellé qu'y portait la barre de sommaire supprimée, et il
          nomme exactement ce que cette rangée parcourt. */
       aria-label={t('Sections de la fiche')}
-      className="scrollbar-none relative mb-4 flex items-center overflow-x-auto whitespace-nowrap border-b border-border-subtle"
+      className="scrollbar-none relative mb-4 flex h-12 items-end gap-x-2 overflow-x-auto whitespace-nowrap border-b border-border-subtle 2lg:h-11"
     >
       {tabs.map(({ segment, label, icon: Icon, href }) => {
         /* `?? 'apercu'` des deux côtés : l'aperçu n'a pas de segment de route, et
@@ -261,7 +261,7 @@ export function AssetTabs({ assetClass, id }: { assetClass: AssetClass; id: stri
                ⚠️ PLUS DE `border-b-2` ICI : le trait est unique et vit à la fin de la
                rangée. En laisser un par onglet le ferait clignoter d'un bout à l'autre
                au lieu de parcourir la distance. */
-            className={`flex shrink-0 items-center gap-1.5 px-4 py-2 text-sm font-semibold leading-5 transition-colors duration-150 ${
+            className={`flex shrink-0 items-center gap-1.5 px-4 py-2.5 text-sm font-semibold leading-5 transition-colors duration-150 ${
               selected ? 'text-ink' : 'text-ink-muted hover:text-ink'
             }`}
           >

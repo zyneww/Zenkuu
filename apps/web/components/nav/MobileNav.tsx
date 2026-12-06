@@ -195,7 +195,7 @@ export function MobileNav({
              téléphone, et le manquer ouvre une page au hasard. `-ml-2` ramène le
              GLYPHE à l'alignement du logo : c'est le dessin qu'on aligne, pas la zone
              tactile. */
-          className="-ml-2 shrink-0 p-2.5 text-ink xl:hidden"
+          className="-ml-2 shrink-0 p-2.5 text-ink 2lg:hidden"
         />
       </DrawerTrigger>
 
@@ -205,7 +205,7 @@ export function MobileNav({
           qui rend le voile compréhensible. */}
       <DrawerContent
         id={panelId}
-        className="h-full w-[20rem] max-w-[85vw] bg-canvas xl:hidden"
+        className="h-full w-[20rem] max-w-[85vw] bg-canvas 2lg:hidden"
       >
         {/* Radix exige un titre : sans lui, la fenêtre reste anonyme à l'oreille et
             l'avertissement tombe en console. Il est masqué à l'œil — le contenu

@@ -272,7 +272,7 @@ export function ColumnHeader({
          passe dessous. C'est le correctif connu de ce défaut, et il vaut ici pour les
          quinze tableaux du site d'un coup : ils partagent tous cet en-tête.
          ══════════════════════════════════════════════════════════════════════ */
-      className={`whitespace-nowrap border-l border-border-subtle/60 bg-canvas px-3 py-2.5 text-[length:var(--v2-text-2xs)] font-semibold text-ink-muted first:border-l-0 ${align === 'right' ? 'text-right' : 'text-left'} ${width} ${className}`}
+      className={`whitespace-nowrap border-l border-border-subtle/60 bg-canvas px-1.5 py-2.5 text-[length:var(--v2-text-2xs)] font-semibold text-ink-muted first:border-l-0 ${align === 'right' ? 'text-right' : 'text-left'} ${width} ${className}`}
       aria-sort={
         isActive ? (sort?.direction === 'desc' ? 'descending' : 'ascending') : 'none'
       }

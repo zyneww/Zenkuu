@@ -624,54 +624,24 @@ export function MarketTable({
       field: 'volume24h' as const,
       label: fr.market.columns.volume,
       hint: fr.market.sortByVolume,
-      className: 'hidden @min-[870px]:table-cell',
+      className: '',
       tone: 'text-ink-muted',
     },
     marketCap: {
       field: 'marketCap' as const,
       label: fr.market.columns.marketCap,
       hint: fr.market.sortByMarketCap,
-      className: 'hidden @min-[790px]:table-cell',
+      className: '',
       tone: 'text-ink',
     },
   }
 
-  /*
-   * Seuil d'apparition des fenêtres secondaires.
-   *
-   * Elles cèdent à 1 100 px sur l'aperçu, où elles sont un COMPLÉMENT posé à côté du
-   * volume et de la capitalisation. Sur l'onglet « Performance » elles sont le
-   * contenu : les masquer jusqu'à 1 100 px y afficherait un tableau à trois colonnes,
-   * c'est-à-dire un onglet vide de ce qu'il annonce. Le volume et la capitalisation
-   * ayant cédé leur place, la largeur est là.
-   */
-  const extraClass = performance
-    ? 'hidden @min-[790px]:table-cell'
-    : 'hidden @min-[1100px]:table-cell'
-
-  /*
-   * ── LES SEUILS DE LA GRILLE DE SÉANCE, ÉCRITS UNE FOIS ────────────────────
-   *
-   * ⚠️ L'en-tête et le corps DOIVENT porter la même chaîne, colonne par colonne :
-   * ils vivent à cinq cents lignes d'écart et rien ne les lie. Les désaccorder décale
-   * les cellules d'une colonne sans erreur ni avertissement — le tableau afficherait
-   * alors un plus bas dans la colonne « volume ». D'où ces constantes plutôt que la
-   * classe recopiée aux deux endroits, qui est la façon dont la faute arrive.
-   *
-   * L'ordre de cession suit la valeur d'usage. Le volume garde son seuil de 870 px,
-   * partagé avec l'aperçu. Les deux bornes de séance cèdent plus tôt qu'elles ne le
-   * pourraient — ce sont DEUX colonnes, et les faire apparaître une par une donnerait
-   * une fourchette amputée, qui se lit plus mal qu'une fourchette absente.
-   *
-   * « Fiche » tient jusqu'à 790 px puis se retire : sous ce seuil la ligne entière est
-   * déjà un lien par son nom, et la colonne ne ferait que reprendre 90 px à un cours.
-   */
-  const rangeClass = 'hidden @min-[1000px]:table-cell'
-  const actionClass = 'hidden @min-[790px]:table-cell'
-  /* L'offre cède avant la courbe (1 240 px) et après le volume (870) : c'est la
-     colonne la moins consultée des huit, et la seule dont l'absence ne change pas la
-     lecture des autres. */
-  const supplyClass = 'hidden @min-[1100px]:table-cell'
+  /* Toutes les colonnes restent visibles sous 1200px via le défilement horizontal
+     (comportement CoinGecko), au lieu d'être masquées par paliers @container. */
+  const extraClass = ''
+  const rangeClass = ''
+  const actionClass = ''
+  const supplyClass = ''
 
   return (
     <div className="space-y-3">
@@ -887,8 +857,8 @@ export function MarketTable({
             resserre quand il ne l'a pas, au lieu de faire déborder.
             ══════════════════════════════════════════════════════════════════════ */}
         <Table
-          containerClassName="overflow-visible @max-[789px]:overflow-x-auto"
-          className="border-collapse @min-[640px]:min-w-[640px]"
+          containerClassName="overflow-visible @max-[1310px]:overflow-x-auto"
+          className="min-w-[1000px] border-collapse @min-[1311px]:min-w-0"
         >
           <caption className="sr-only">{fr.assetClass[assetClass]}</caption>
 
@@ -959,41 +929,8 @@ export function MarketTable({
             identiques au pixel. La reproduire ici reviendrait à recopier une déclaration
             que la référence elle-même n'exécute pas.
           */}
-          <TableHeader className="sticky top-[calc(var(--header-height)+1px)] z-10 bg-canvas [&_tr]:border-b-0">
-            {/* ⚠️ L'APLAT A ÉTÉ RETIRÉ : LA RÉFÉRENCE N'EN POSE AUCUN, ET LA NOTE QUI
-                TENAIT ICI DISAIT LE CONTRAIRE.
-
-                Elle affirmait : « LA BANDE D'EN-TÊTE SE DÉTACHE DES LIGNES, et c'est ce
-                que la référence fait : un aplat léger sous les intitulés ». Mesuré le
-                2026-08-31 sur leur accueil, dans les deux thèmes, le fond de leur `th`
-                est le CANVAS EXACT — rgb(255, 255, 255) en clair, rgb(13, 18, 23) en
-                sombre. Pas de teinte, pas d'opacité intermédiaire.
-
-                Le `bg-canvas` du `TableHeader` juste au-dessus suffit donc, et il est
-                déjà là pour le défilement. Le reste du raisonnement tombe avec sa
-                prémisse : les filets verticaux de `ColumnHeader` se lisent très bien sur
-                le canvas, qui est le fond des lignes elles-mêmes.
-
-                Ce que la référence pose à la place, c'est un trait sous l'en-tête —
-                `box-shadow: 0 1px 0 0` sur le `thead`, et non une bordure. Cette parade
-                contourne un défaut connu des cellules `sticky`, dont les bordures ne
-                suivent pas au défilement dans plusieurs moteurs. Le `border-b` d'ici
-                dessine le même trait d'un pixel sans avoir besoin de la parade : la
-                bordure est portée par la rangée, qui n'est pas `sticky`. */}
-            {/* 12 px et graisse 600 : la taille des en-têtes de colonne de la
-                référence. `text-xs` vaut 13 dans l'échelle ZENKUU, et
-                `--v2-text-2xs` est le seul cran à 12. `font-semibold` sur la rangée
-                plutôt que sur chaque cellule : un `<th>` sans graisse déclarée
-                retombe sur le gras du navigateur (700), ce qui laissait la colonne de
-                suivi en 700 quand toutes ses voisines étaient en 600.
-
-                `text-ink` ET NON `text-ink-muted`. Leurs quatorze en-têtes de colonne
-                partagent une seule et même couleur, et c'est l'encre PLEINE :
-                rgb(15, 23, 42) en clair, rgb(223, 229, 236) en sombre — les valeurs
-                exactes de `--color-ink` dans les deux thèmes. Un intitulé de colonne
-                n'est pas une mention secondaire chez eux : c'est une commande de tri,
-                et elle se lit comme telle. */}
-            <tr className="border-b border-border-subtle text-left text-[length:var(--v2-text-2xs)] font-semibold text-ink">
+          <TableHeader className="sticky top-0 z-10 bg-canvas [&_tr]:border-b-0">
+            <tr className="h-[42px] border-b border-border-subtle text-left text-[length:var(--v2-text-2xs)] font-semibold text-ink">
               {/* Le rang coûte quarante pixels pour redire ce que l'ORDRE des lignes
                   dit déjà. Il part le premier. */}
               {/* L'étoile a sa propre colonne, sans en-tête : un intitulé « Suivi »
@@ -1015,57 +952,45 @@ export function MarketTable({
                   label={fr.market.columns.rank}
                   {...sortFor('rank')}
                   align="left"
-                  width="w-[64px]"
-                  className="hidden @min-[790px]:table-cell"
+                  width="w-9"
                 />
               ) : null}
               <ColumnHeader
                 label={fr.market.columns.name}
                 {...sortFor('name')}
                 align="left"
-                width="w-[240px]"
+                width="w-[156px]"
+                className="@max-[1310px]:sticky @max-[1310px]:left-0 @max-[1310px]:z-[6] @max-[1310px]:bg-canvas @max-[1310px]:shadow-[4px_0_8px_-4px_rgba(0,0,0,0.08)]"
               />
-              <ColumnHeader label={fr.market.columns.price} {...sortFor('price')} width="w-[120px]" />
+              <ColumnHeader label={fr.market.columns.price} {...sortFor('price')} width="w-[92px]" />
               {shows.change24h ? (
                 <ColumnHeader
-                  label={
-                    selected
-                      ? `${fr.market.columns.variation} (${selected.label})`
-                      : fr.market.columns.change24h
-                  }
+                  label={selected ? selected.label : '24 h'}
                   {...sortFor(mainChangeField)}
-                  width="w-[124px]"
+                  width="w-[68px]"
                 />
               ) : null}
               {shows.change7d ? (
                 <ColumnHeader
                   label={fr.market.columns.change7d}
                   {...sortFor('change7d')}
-                  width="w-[92px]"
-                  className="hidden @min-[790px]:table-cell"
+                  width="w-[68px]"
                 />
               ) : null}
-              {/* Comble l'écart relevé face à CoinGecko — voir `shows30d` plus haut. Même
-                  seuil que les fenêtres secondaires (`extraClass`) : c'est la même
-                  nature de colonne, une variation de comparaison qui cède la première
-                  sur un téléphone. */}
               {shows30d ? (
                 <ColumnHeader
                   label={period30d.label}
                   {...sortFor(period30d.field)}
-                  width="w-[92px]"
+                  width="w-[68px]"
                   className={extraClass}
                 />
               ) : null}
-              {/* Masquées sous `md` et non sous `sm` : elles arrivent APRÈS la variation
-                  principale, qui tient déjà la place disponible sur un téléphone. Ce
-                  sont des colonnes de comparaison, les premières à céder. */}
               {visibleExtras.map((entry) => (
                 <ColumnHeader
                   key={entry.key}
                   label={entry.label}
                   {...sortFor(entry.field)}
-                  width="w-[92px]"
+                  width="w-[68px]"
                   className={extraClass}
                 />
               ))}
@@ -1106,7 +1031,6 @@ export function MarketTable({
                 <ColumnHeader
                   label={t('Date du sommet')}
                   {...sortFor('athDate')}
-                  className="hidden @min-[1100px]:table-cell"
                 />
               ) : null}
               {/* ── LES DEUX BORNES DE LA SÉANCE ─────────────────────────────────
@@ -1137,7 +1061,6 @@ export function MarketTable({
                   label={fr.market.columns.chart}
                   width="w-[120px]"
                   align="left"
-                  className="hidden @min-[1240px]:table-cell"
                 />
               ) : null}
               {aggregates.map((key) => (
@@ -1146,20 +1069,15 @@ export function MarketTable({
                   label={aggregateMeta[key].label}
                   {...sortFor(aggregateMeta[key].field)}
                   hint={aggregateMeta[key].hint}
-                  width="w-[140px]"
+                  width="w-[108px]"
                   className={aggregateMeta[key].className}
                 />
               ))}
 
-              {/* FDV et son ratio se rangent APRÈS les deux agrégats, comme la capitalisation
-                  et le volume : ce sont deux mesures de valorisation qui prolongent la
-                  capitalisation, pas une comparaison de variation comme les colonnes
-                  précédentes. Même seuil que l'offre en circulation (`supplyClass`) —
-                  toutes trois sont des colonnes de complément qui cèdent ensemble. */}
               {showFdv ? (
                 <ColumnHeader
-                  label={t('Valorisation diluée')}
-                  width="w-[120px]"
+                  label="FDV"
+                  width="w-[84px]"
                   hint={t('Capitalisation appliquée à l’offre maximale — ou totale, faute de plafond publié')}
                   className={supplyClass}
                 />
@@ -1167,35 +1085,25 @@ export function MarketTable({
               {showFdvRatio ? (
                 <ColumnHeader
                   label={t('Cap. / FDV')}
-                  width="w-[92px]"
+                  width="w-[72px]"
                   hint={t('Part de la valorisation diluée déjà comptée dans la capitalisation')}
                   className={supplyClass}
                 />
               ) : null}
-              {/* L'offre se range APRÈS les deux agrégats et AVANT la courbe, comme
-                  sur la référence : elle est le troisième terme de la capitalisation
-                  (cours × offre), et se lit donc contre elle. */}
               {shows.supply ? (
                 <ColumnHeader
                   label={t('Offre en circulation')}
-                  width="w-[132px]"
+                  width="w-[116px]"
                   hint={t('Nombre de jetons effectivement en circulation, hors réserves verrouillées')}
                   {...sortFor('circulatingSupply')}
                   className={supplyClass}
                 />
               ) : null}
               {shows.dayRange ? (
-                <ColumnHeader
-                  label={fr.market.columns.dayRange}
-                  className="hidden @min-[1100px]:table-cell"
-                />
+                <ColumnHeader label={fr.market.columns.dayRange} />
               ) : null}
               {shows.chartAtEnd ? (
-                <ColumnHeader
-                  label={fr.market.columns.chart}
-                  width="w-[120px]"
-                  className="hidden @min-[1240px]:table-cell"
-                />
+                <ColumnHeader label={fr.market.columns.chart} width="w-[104px]" />
               ) : null}
 
               {/* Colonne d'action : pas de tri — il n'y a rien à ordonner — et un
@@ -1214,11 +1122,7 @@ export function MarketTable({
               return (
                 <tr
                   key={asset.id}
-                  /* La courbe est écrite ICI et non laissée au défaut : le filet de
-                     sécurité de `globals.css` ne vise que ce qui reçoit un geste, et une
-                     rangée de tableau n'en fait pas partie. Elle en a pourtant le plus
-                     besoin — c'est la plus grande surface qui change au survol. */
-                  className="group transition-colors duration-150 ease-[var(--ease-standard)] hover:bg-surface-hover"
+                  className="group h-[69px] transition-colors duration-150 ease-[var(--ease-standard)] hover:bg-surface-hover"
                 >
                   {/*
                     L'ÉTOILE OUVRE LA LIGNE, DEVANT LE RANG.
@@ -1248,12 +1152,15 @@ export function MarketTable({
                   ) : null}
 
                   {shows.rank ? (
-                    <td className="tabular hidden px-2 py-2 @min-[790px]:px-3 text-xs text-ink-muted @min-[790px]:table-cell">
+                    <td className="tabular px-1.5 py-2 text-xs text-ink-muted">
                       {asset.rank ?? '—'}
                     </td>
                   ) : null}
 
-                  <th scope="row" className="px-2 py-2 @min-[790px]:px-3 text-left font-normal">
+                  <th
+                    scope="row"
+                    className="px-1.5 py-2 text-left font-normal @max-[1310px]:sticky @max-[1310px]:left-0 @max-[1310px]:z-[5] @max-[1310px]:bg-canvas @max-[1310px]:shadow-[4px_0_8px_-4px_rgba(0,0,0,0.08)] @max-[1310px]:group-hover:bg-surface-hover"
+                  >
                     {/* Le lien porte sur le nom plutôt que sur la ligne entière : une
                         ligne cliquable empêche de sélectionner un chiffre à la souris
                         et n'est pas atteignable proprement au clavier.
@@ -1292,13 +1199,12 @@ export function MarketTable({
                       neuf rendus serveur épargnés. Voir OPTIMISATION.md, section
                       « Réseau ».
                     */}
-                    <Link href={href} prefetch={false} className="flex min-w-0 items-center gap-3">
+                    <Link
+                      href={href}
+                      prefetch={false}
+                      className="flex w-[152px] max-w-[152px] items-center gap-2"
+                    >
                       <AssetLogo asset={asset} size={24} />
-                      {/* Graisse 600 : dans le tableau de la référence, le nom de
-                          l'actif est la SEULE cellule plus grasse que les autres —
-                          14px/600 quand toutes les données sont en 14px/400. C'est
-                          ce qui laisse l'œil descendre la colonne des noms sans lire
-                          les chiffres. */}
                       <span className="min-w-0 flex-1 truncate font-semibold text-ink group-hover:text-brand">
                         {asset.name}
                       </span>
@@ -1311,48 +1217,39 @@ export function MarketTable({
                   {/* Graisse 400 et non 500 : toutes les cellules de DONNÉES de la
                       référence sont en 14px/400 — cours, variations, volume,
                       capitalisation, FDV. Seul le nom monte à 600. */}
-                  <td className="tabular px-2 py-2 @min-[790px]:px-3 text-right font-normal text-ink">
+                  <td className="tabular px-1.5 py-2 text-right font-normal text-ink">
                     <Money value={asset.price} from={asset.currency} asRate={isForex} />
                   </td>
 
                   {shows.change24h ? (
-                  <td className="px-2 py-2 @min-[790px]:px-3 text-right">
+                  <td className="px-1.5 py-2 text-right">
                     <ChangeBadge
                       value={selected ? asset[selected.field] : asset.change24h}
-                      // Hors sélecteur, la source peut déclarer couvrir autre chose
-                      // que 24 h (la BCE ne publie qu'un taux par jour ouvré) : on
-                      // reprend alors son libellé plutôt que d'affirmer « 24 h ».
                       periodLabel={selected ? selected.longLabel : asset.changePeriodLabel}
-                     
                     />
                   </td>
                   ) : null}
 
                   {shows.change7d ? (
-                    <td className="hidden px-2 py-2 @min-[790px]:px-3 text-right @min-[790px]:table-cell">
+                    <td className="px-1.5 py-2 text-right">
                       <ChangeBadge value={asset.change7d} periodLabel="sur 7 jours" />
                     </td>
                   ) : null}
 
                   {shows30d ? (
-                    <td className={`px-2 py-2 @min-[790px]:px-3 text-right ${extraClass}`}>
+                    <td className={`px-1.5 py-2 text-right ${extraClass}`}>
                       <ChangeBadge
                         value={asset.change30d}
                         periodLabel={period30d.longLabel}
-                       
                       />
                     </td>
                   ) : null}
 
                   {visibleExtras.map((entry) => (
-                    <td key={entry.key} className={`px-2 py-2 @min-[790px]:px-3 text-right ${extraClass}`}>
-                      {/* `periodLabel` vient de la table, pas d'une chaîne recopiée : c'est
-                          lui que lisent les lecteurs d'écran (« en hausse de 3 % sur 30
-                          jours »), et une fenêtre mal nommée y serait invisible à l'œil. */}
+                    <td key={entry.key} className={`px-1.5 py-2 text-right ${extraClass}`}>
                       <ChangeBadge
                         value={asset[entry.field]}
                         periodLabel={entry.longLabel}
-                       
                       />
                     </td>
                   ))}
@@ -1384,7 +1281,7 @@ export function MarketTable({
                   ) : null}
 
                   {shows.athDate ? (
-                    <td className="tabular hidden px-2 py-2 @min-[790px]:px-3 text-right text-xs text-ink-muted @min-[1100px]:table-cell">
+                    <td className="tabular px-2 py-2 text-right text-xs text-ink-muted 2lg:px-3">
                       {asset.athDate ? (
                         <time dateTime={asset.athDate}>{monthYear(asset.athDate, locale)}</time>
                       ) : (
@@ -1418,7 +1315,7 @@ export function MarketTable({
                   ) : null}
 
                   {shows.chartInline ? (
-                    <td className="hidden px-2 py-2 @min-[790px]:px-3 @min-[1240px]:table-cell">
+                    <td className="px-2 py-2 2lg:px-3">
                       <Sparkline values={asset.sparkline7d} label={`Évolution de ${asset.name}`} />
                     </td>
                   ) : null}
@@ -1426,19 +1323,14 @@ export function MarketTable({
                   {aggregates.map((key) => (
                     <td
                       key={key}
-                      className={`tabular px-2 py-2 @min-[790px]:px-3 text-right ${aggregateMeta[key].tone} ${aggregateMeta[key].className}`}
+                      className={`tabular px-1.5 py-2 text-right ${aggregateMeta[key].tone} ${aggregateMeta[key].className}`}
                     >
                       <Money value={asset[aggregateMeta[key].field]} from={asset.currency} compact />
                     </td>
                   ))}
 
-                  {/* `fullyDilutedValuation` rend `undefined` sans offre maximale NI
-                      totale — jamais un zéro qui affirmerait « aucune dilution
-                      restante ». `formatCompact` et non `Money` : `fullyDilutedValuation`
-                      rend un nombre brut dans la devise de l'actif, comme la
-                      capitalisation et le volume juste au-dessus. */}
                   {showFdv ? (
-                    <td className={`tabular px-2 py-2 @min-[790px]:px-3 text-right ${supplyClass}`}>
+                    <td className={`tabular px-1.5 py-2 text-right ${supplyClass}`}>
                       {fullyDilutedValuation(asset) !== undefined ? (
                         <Money value={fullyDilutedValuation(asset)} from={asset.currency} compact />
                       ) : (
@@ -1447,22 +1339,17 @@ export function MarketTable({
                     </td>
                   ) : null}
 
-                  {/* Hérite l'indéfini de la FDV — voir `marketCapToFdvShare`. */}
                   {showFdvRatio ? (
                     <td
-                      className={`tabular px-2 py-2 @min-[790px]:px-3 text-right text-ink-muted ${supplyClass}`}
+                      className={`tabular px-1.5 py-2 text-right text-ink-muted ${supplyClass}`}
                     >
                       {nombres.share(marketCapToFdvShare(asset)) ?? '—'}
                     </td>
                   ) : null}
 
-                  {/* `formatCompact` et non `Money` : voir `shows.supply`. Le SYMBOLE
-                      suit le nombre — « 20,07 M BTC » — parce qu'un nombre abrégé nu
-                      dans une ligne qui en porte deux autres ne dit pas de quoi il
-                      compte les unités. */}
                   {shows.supply ? (
                     <td
-                      className={`tabular px-2 py-2 @min-[790px]:px-3 text-right text-ink-muted ${supplyClass}`}
+                      className={`tabular px-1.5 py-2 text-right text-ink-muted ${supplyClass}`}
                     >
                       {asset.circulatingSupply !== undefined ? (
                         <>
@@ -1476,7 +1363,7 @@ export function MarketTable({
                   ) : null}
 
                   {shows.dayRange ? (
-                    <td className="tabular hidden px-2 py-2 @min-[790px]:px-3 text-right text-xs text-ink-muted @min-[1100px]:table-cell">
+                    <td className="tabular px-1.5 py-2 text-right text-xs text-ink-muted">
                       {asset.low24h !== undefined && asset.high24h !== undefined ? (
                         <>
                           <Money value={asset.low24h} from={asset.currency} asRate={isForex} />
@@ -1490,7 +1377,7 @@ export function MarketTable({
                   ) : null}
 
                   {shows.chartAtEnd ? (
-                    <td className="hidden px-2 py-2 @min-[790px]:px-3 text-right @min-[1240px]:table-cell">
+                    <td className="px-1.5 py-2 text-right">
                       <span className="inline-flex justify-end">
                         <Sparkline
                           values={asset.sparkline7d}
@@ -1500,31 +1387,13 @@ export function MarketTable({
                     </td>
                   ) : null}
 
-                  {/*
-                    ── LA PASTILLE D'ACTION ──────────────────────────────────────
-
-                    Géométrie relevée sur la référence : 32 px de haut, coins
-                    entièrement arrondis, contour d'un pixel et demi, 16 px de
-                    gouttière, intitulé de 14 px. Le fond reste transparent — c'est un
-                    contour, pas un aplat, et un aplat de marque sur cinquante lignes
-                    ferait de la dernière colonne la plus bruyante du tableau.
-
-                    `prefetch={false}` pour la même raison que le lien du nom : cinquante
-                    lignes mènent à cinquante fiches, et les précharger affamerait le
-                    limiteur de débit de la page en cours de lecture.
-
-                    Le libellé est REDIT aux lecteurs d'écran avec le nom de l'actif :
-                    cinquante boutons « Fiche » identiques dans la liste des liens ne
-                    permettraient pas de choisir. Le texte visible reste court parce que
-                    la colonne l'est, `aria-label` porte la version complète.
-                  */}
                   {shows.action ? (
-                    <td className={`px-2 py-2 @min-[790px]:px-3 text-right ${actionClass}`}>
+                    <td className={`px-1.5 py-2 text-right ${actionClass}`}>
                       <Link
                         href={href}
                         prefetch={false}
                         aria-label={t('Ouvrir la fiche de {nom}').replace('{nom}', asset.name)}
-                        className="inline-flex h-8 items-center rounded-pill border border-border-subtle px-4 text-sm text-ink transition-colors hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                        className="inline-flex h-8 items-center rounded-pill border border-border-subtle px-2.5 text-xs font-medium text-ink transition-colors hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
                       >
                         {t('Fiche')}
                       </Link>

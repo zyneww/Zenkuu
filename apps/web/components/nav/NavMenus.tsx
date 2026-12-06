@@ -319,7 +319,7 @@ export function NavMenus({ menus }: { menus: NavMenu[] }) {
           '--nav-origin-x': geom === null ? '0px' : `${geom.originX}px`,
         } as React.CSSProperties
       }
-      className="hidden shrink-0 xl:flex"
+      className="hidden h-10 shrink-0 items-center 2lg:flex"
     >
       <NavigationMenuList className="gap-0.5">
         {menus.map((menu) =>

@@ -150,12 +150,8 @@ export default async function HomePage() {
       rétrécir. `items-start` : la colonne ne s'étire pas d'elle-même — c'est elle
       qui demande `self-stretch`, pour que son filet coure sur toute la hauteur.
     */
-    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_288px]">
-      {/* `min-w-0` est OBLIGATOIRE et son absence ne se voit pas tout de suite : sans
-          lui, la largeur minimale de cette piste est celle de son contenu le plus
-          large — le tableau — et la page défilerait horizontalement au lieu de
-          laisser le tableau rétrécir. */}
-      <div className="flex min-w-0 flex-col gap-8">
+    <div data-sidebar-page className="flex items-stretch overflow-x-clip">
+      <div className="flex min-w-0 flex-1 flex-col gap-8 2lg:px-[15px] cg-wide:px-4">
         <PriceHeader globals={globals} />
 
       {/* ── LA HAUTEUR DU SUBSTITUT EST MESURÉE, PLUS DEVINÉE ───────────────

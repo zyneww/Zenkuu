@@ -3,7 +3,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
-import { LAYOUT_STORAGE_KEY, THEME_STORAGE_KEY } from '@/components/ThemeScript'
+import { THEME_STORAGE_KEY } from '@/components/ThemeScript'
 
 /**
  * Store des préférences d'affichage : thème, devise, langue.
@@ -21,72 +21,15 @@ import { LAYOUT_STORAGE_KEY, THEME_STORAGE_KEY } from '@/components/ThemeScript'
 
 export type ThemeMode = 'light' | 'dark' | 'system'
 
-/**
- * Largeur de la fiche actif — « Compact » ou « Étirée ».
- *
- * `compact` est la disposition historique : le contenu se borne à 1 680 px et se
- * centre (voir `.shell` dans `globals.css`). `wide` retire ce plafond sur les fiches
- * d'actif, comme le fait CoinMarketCap, dont la fiche occupe toute la largeur de
- * l'écran quelle qu'elle soit.
- *
- * ⚠️ LE RÉGLAGE NE TOUCHE QUE LES FICHES D'ACTIF, pas le site entier : c'est ce qui
- * a été demandé, et un classement de 18 000 lignes étalé sur 3 000 px se lit moins
- * bien, pas mieux.
- */
-export type LayoutMode = 'compact' | 'wide'
-
-/** Attribut posé sur `<html>` — c'est lui que la feuille de style lit. */
-export const LAYOUT_ATTRIBUTE = 'data-layout'
-
-/* La clé vit dans `ThemeScript` — le script d'amorçage la lit avant l'hydratation,
-   et deux littéraux pour une même clé finiraient par diverger. */
-export { LAYOUT_STORAGE_KEY }
-
 interface SettingsState {
   theme: ThemeMode
-  layout: LayoutMode
   currency: string
   language: string
-  /**
-   * Bandeau de repères du marché (`GlobalStatsBar`) replié ou non.
-   *
-   * ⚠️ PAS DE CLÉ BRUTE NI DE SCRIPT D'AMORÇAGE ICI, contrairement au thème et à la
-   * largeur des fiches : replier ce bandeau ne fait pas sauter la mise en page — la
-   * section reste montée, seul son contenu apparaît ou non — alors que le flash de
-   * thème ou le saut de largeur sont visibles sur TOUTE la page. Le repli se lit donc
-   * après l'hydratation, comme la devise ou la langue plus haut. Un visiteur qui
-   * l'avait replié verra le bandeau un instant avant qu'il ne se replie à nouveau —
-   * compromis assumé plutôt qu'un second script d'amorçage pour un réglage mineur.
-   * Par défaut : DÉPLIÉ (affiché).
-   */
   statsBarCollapsed: boolean
   setTheme: (theme: ThemeMode) => void
-  setLayout: (layout: LayoutMode) => void
   setCurrency: (currency: string) => void
   setLanguage: (language: string) => void
   setStatsBarCollapsed: (collapsed: boolean) => void
-}
-
-/**
- * Applique la largeur au DOM et à la clé lue avant l'hydratation.
- *
- * Même mécanique que `applyTheme`, et pour la même raison : sans écriture dans une
- * clé brute que le script d'amorçage sait lire, la page s'afficherait d'abord en
- * compact puis sauterait en pleine largeur à l'hydratation — un déplacement de tout
- * le contenu, visible à chaque chargement.
- */
-export function applyLayout(layout: LayoutMode): void {
-  if (typeof window === 'undefined') return
-
-  if (layout === 'wide') document.documentElement.setAttribute(LAYOUT_ATTRIBUTE, 'wide')
-  else document.documentElement.removeAttribute(LAYOUT_ATTRIBUTE)
-
-  try {
-    if (layout === 'wide') localStorage.setItem(LAYOUT_STORAGE_KEY, 'wide')
-    else localStorage.removeItem(LAYOUT_STORAGE_KEY)
-  } catch {
-    /* Stockage indisponible : le réglage vaut pour cette session. */
-  }
 }
 
 /**
@@ -175,7 +118,6 @@ export const useSettings = create<SettingsState>()(
   persist(
     (set) => ({
       theme: 'system',
-      layout: 'compact',
       currency: 'EUR',
       language: 'fr',
       statsBarCollapsed: false,
@@ -183,10 +125,6 @@ export const useSettings = create<SettingsState>()(
       setTheme: (theme) => {
         applyTheme(theme)
         set({ theme })
-      },
-      setLayout: (layout) => {
-        applyLayout(layout)
-        set({ layout })
       },
       setCurrency: (currency) => set({ currency }),
       setLanguage: (language) => set({ language }),
@@ -201,7 +139,6 @@ export const useSettings = create<SettingsState>()(
       onRehydrateStorage: () => (state) => {
         if (!state) return
         applyTheme(state.theme)
-        applyLayout(state.layout)
       },
     },
   ),

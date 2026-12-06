@@ -86,18 +86,9 @@ export async function Footer() {
        capture est prise sur un site qui n'a qu'un thème. Zenkuu en a deux : un pied
        toujours sombre poserait un pavé noir en bas d'une page claire. La réponse
        retenue est de SUIVRE LE THÈME — les jetons ci-dessous le font seuls. */
-    <footer className="mt-16 border-t-[1.25px] border-border-subtle">
-      <div className="shell flex flex-col gap-10 py-12 xl:flex-row xl:items-start xl:gap-32">
-        {/* ── LE BLOC D'IDENTITÉ ─────────────────────────────────────────
-            La marque, puis la phrase qui dit ce que le site fait. C'est la
-            description déjà servie aux moteurs (`site.description`) : la même
-            phrase à l'écran et dans les métadonnées, pas deux formulations qui
-            divergeront.
-
-            `max-w-[26rem]` : la mesure de confort typographique, autour de 60
-            signes par ligne. Sans elle, le paragraphe s'étirerait sur toute la
-            largeur restante sous `xl` et deviendrait illisible. */}
-        <div className="flex max-w-[26rem] flex-col gap-4 xl:w-[22rem] xl:shrink-0">
+    <footer className="mt-8 border-t-[1.25px] border-border-subtle pb-[60px] sm:pb-0">
+      <div className="shell-footer flex flex-col gap-10 py-10 lg:flex-row lg:items-start lg:gap-16 xl:gap-32">
+        <div className="flex max-w-[26rem] flex-col gap-4 lg:w-[20rem] lg:shrink-0 xl:w-[22rem]">
           <ZenkuuWordmark className="h-5 w-auto text-ink" />
           <p className="text-sm leading-relaxed text-ink-muted">{fr.site.description}</p>
         </div>
@@ -207,7 +198,7 @@ export async function Footer() {
           (10 px minimum contractuels — `text-xs` en fait 12).
           ══════════════════════════════════════════════════════════════════════ */}
       <div className="border-t border-border-subtle">
-        <div className="shell flex flex-col gap-4 py-6 sm:flex-row sm:items-start sm:justify-between">
+        <div className="shell-footer flex flex-col gap-4 py-6 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <p className="flex flex-wrap items-center gap-x-2 text-xs text-ink">
               <span>

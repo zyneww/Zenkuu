@@ -213,172 +213,30 @@ export function AssetLayoutFrame({
           `top-[var(--header-height)]` est LU dans le jeton plutôt que recopié : la
           bande se pose sous l'en-tête du site, et les deux ne peuvent pas diverger.
           ══════════════════════════════════════════════════════════════════════ */}
-      <div className="sticky top-[var(--header-height)] z-30 h-0">
+      {/* Bande d'accompagnement collante à top: 0 (header principal non-sticky, comme CoinGecko) */}
+      <div className="sticky top-0 z-30 h-0">
         <div
           aria-hidden={!stuck}
           inert={!stuck}
-          /* `invisible` EN PLUS de `opacity-0` : une opacité nulle laisse le contenu
-             cliquable. `inert` couvre le clavier, `invisible` couvre le pointeur —
-             les deux sont nécessaires, et l'oubli du second faisait cliquer sur un
-             bouton qu'on ne voyait plus. */
-          className={`absolute inset-x-0 top-0 flex h-14 items-center gap-4 border-b border-border-subtle bg-canvas transition-opacity duration-300 ${
+          className={`absolute inset-x-0 top-0 flex h-14 items-center gap-4 border-b border-border-subtle bg-canvas px-[15px] transition-opacity duration-300 cg-wide:px-4 ${
             stuck ? 'visible opacity-100' : 'invisible opacity-0'
           }`}
         >
-          {/*
-            ⚠️ LA FLÈCHE DE RETOUR EN HAUT A QUITTÉ CETTE BANDE.
-
-            Elle y vivait parce que le site n'en avait pas d'autre : « affichée en haut
-            de page, elle ne commande rien », donc autant la loger dans une bande qui
-            n'apparaît qu'une fois la page défilée. Le raisonnement était juste tant
-            qu'elle était seule.
-
-            `components/BackToTop.tsx` est désormais posé dans la mise en page, donc sur
-            TOUTES les pages. Les garder toutes les deux mettait deux commandes
-            identiques à l'écran en même temps — une en haut à droite, une en bas à
-            droite — ce qui a été constaté au navigateur sur cette fiche.
-
-            Elle emporte avec elle un défaut : elle passait `behavior: 'smooth'`, ce qui
-            écrase la propriété CSS `scroll-behavior` et donc la règle qui la ramène à
-            `auto` sous `prefers-reduced-motion`. Voir la note dans `BackToTop`.
-          */}
           <div className="flex min-w-0 flex-1 items-center gap-2">{identity}</div>
         </div>
       </div>
 
-      {/*
-        ── LA GRILLE, ET LE SEUIL QUI LA COMMANDE ─────────────────────────────
-
-        Deux colonnes à partir de `lg`, une seule en dessous.
-
-        Le rail est PREMIER dans le document, et il le reste. Deux raisons, dont une
-        seule saute aux yeux. Sur téléphone, la grille s'effondre en une colonne et les
-        chiffres arrivent donc avant le graphique — ce qui est le bon ordre : une
-        courbe dont l'échelle est illisible sur 375 pixels apprend moins que quatre
-        nombres. Et surtout, la sentinelle de la barre d'identité collante est le
-        PREMIER ENFANT du rail : sa position dans le flux définit le seuil auquel cette
-        barre apparaît. Reléguer le rail après le contenu la renverrait à plusieurs
-        milliers de pixels du haut, donc hors champ dès le chargement, et la barre
-        s'afficherait par-dessus le cours qu'elle est censée remplacer. C'est un défaut
-        qui a déjà été constaté une fois — voir `AssetStickyBar`.
-
-        `items-start` : sans lui, la colonne courte s'étirerait à la hauteur de la
-        longue, et le rail d'une paire de devises — qui n'a ni offre ni communauté —
-        finirait par un vide de plusieurs centaines de pixels.
-
-        18rem et non 16 : les groupes du rail sont des panneaux, et un panneau prélève
-        32 px de marge interne. À 16rem il ne restait que 224 px pour un libellé, une
-        valeur et parfois un écart — d'où les « Plus haut hi… » tronqués. C'est aussi
-        la largeur EXACTE de la colonne latérale de la référence, mesurée au navigateur.
-      */}
-      {/*
-        ── TROIS COLONNES À PARTIR DE `xl`, DEUX À `lg`, UNE EN DESSOUS ───────
-
-        La colonne d'actualités n'entre PAS dans la grille : elle est posée en frère
-        d'un conteneur `flex`, avec sa propre largeur fixe. Le motif est concret — une
-        troisième piste de grille exigerait de redéclarer les deux autres à chaque
-        point d'arrêt, et de définir ce que devient la piste vide quand la colonne est
-        repliée. En `flex`, elle se retire d'elle-même et le contenu reprend la place.
-
-        `min-w-0` sur la zone centrale est OBLIGATOIRE et non décoratif : un enfant de
-        `flex` a une largeur minimale automatique égale à son contenu, et le graphique
-        comme les tableaux dépasseraient alors leur colonne au lieu de défiler — c'est
-        le piège que `scripts/audit-overflow.mjs` existe pour traquer.
-      */}
-      {/*
-        ══════════════════════════════════════════════════════════════════════
-        ⚠️ `items-stretch` ET NON `items-start` — LA COLONNE COLLANTE EN DÉPEND
-        ══════════════════════════════════════════════════════════════════════
-
-        Cette rangée portait `items-start`, ce qui paraît anodin et cassait le
-        comportement collant de la colonne d'actualités. Constaté au navigateur : à
-        3000 pixels de défilement, le panneau était à −2719, c'est-à-dire très loin
-        hors de l'écran.
-
-        La raison n'est pas dans le panneau mais ICI. `position: sticky` ne peut se
-        déplacer que DANS LA BOÎTE DE SON PARENT : c'est la course dont il dispose. Avec
-        `items-start`, la colonne prend la hauteur de son contenu — un millier de pixels
-        — alors que la rangée en fait plusieurs milliers. Le panneau remplissait donc sa
-        colonne entièrement, sans un pixel de course, et défilait comme un bloc ordinaire.
-
-        `items-stretch` (le défaut de flexbox, ici écrit en clair pour qu'on ne le
-        retire pas par distraction) étire la colonne sur toute la hauteur de la rangée.
-        Le panneau y trouve alors la course qu'il lui faut et reste visible jusqu'en bas.
-
-        Ce qui justifiait `items-start` a disparu depuis : la zone centrale était une
-        GRILLE dont les pistes s'étiraient, et l'alignement en tête évitait que le rail
-        de chiffres ne soit distendu. Le rail flotte désormais (voir plus bas), et un
-        flottant ne s'étire pas.
-      */}
-      {/*
-        ⚠️ `overflow-x: clip` — DIX-HUIT PIXELS QUI COUPAIENT LA LANGUETTE EN DEUX.
-
-        Mesuré sur un Galaxy S24 (360 px), fiches devises, indices et matières
-        premières : `documentElement.scrollWidth` valait 378. La page ne défilait pas
-        pour autant — `html` porte déjà `overflow-x: clip` — mais la languette
-        « Actualités », posée en `fixed right-0`, se retrouvait à cheval sur ce bord
-        élargi : la moitié de sa largeur passait hors de l'écran.
-
-        Le défaut est CIRCULAIRE, et c'est ce qui le rendait difficile à lire. Un
-        débordement de dix-huit pixels dans cette rangée élargit le cadre initial ;
-        `right-0` s'accroche à ce cadre élargi ; la languette sort donc de l'écran.
-        Déplacer la languette dans le corps du document ne change rien — vérifié au
-        navigateur, `scrollWidth` reste à 378 — parce qu'elle n'est pas la cause mais
-        la victime.
-
-        `clip` et NON `hidden` : `hidden` crée un conteneur de défilement, ce qui
-        supprimerait la course dont `position: sticky` a besoin — précisément le
-        comportement que le commentaire ci-dessus s'attache à préserver. `clip` ne
-        crée ni conteneur de défilement ni bloc conteneur pour les éléments fixes : la
-        languette continue de s'ancrer au viewport, et se pose désormais exactement à
-        son bord (mesuré : 360, contre 378 avant).
-      */}
-      {/* ⚠️ LA GOUTTIÈRE EST PASSÉE À ZÉRO (elle valait `gap-6`, 24px).
-
-          La référence colle sa colonne latérale au contenu et confie l'écart au filet
-          et au rembourrage de la colonne elle-même : mesuré sur la fiche Bitcoin,
-          1392 de contenu et 288 de colonne se touchent, sans un pixel entre eux.
-          Ces vingt-quatre pixels étaient donc pris à la fois sur le contenu et sur la
-          colonne — voir le calcul complet dans `.asset-rail`. */}
-      {/* ⚠️ LA GOUTTIÈRE REVIENT À 24 px, ET LA NOTE CI-DESSUS AVAIT TORT SUR UN POINT.
-
-          Elle justifiait `gap-0` par la référence : « 1392 de contenu et 288 de colonne
-          se touchent, sans un pixel entre eux ». La mesure était juste, la conclusion
-          incomplète — chez elle, l'écart est rendu par le FILET GAUCHE de la colonne
-          latérale et son rembourrage interne. Notre colonne d'actualités n'en porte
-          pas : les deux blocs se touchaient donc vraiment, et le premier titre
-          d'article venait au contact du bord droit du graphique (signalé, capture 1).
-
-          `gap-6` plutôt qu'un filet ajouté à la colonne : un trait vertical de
-          plusieurs milliers de pixels le long d'une page qui n'en porte aucun autre
-          se lirait comme une frontière de cadre, là où il ne s'agit que de séparer
-          deux lectures. Vingt-quatre pixels de blanc disent la même chose sans
-          ajouter de matière — c'est déjà l'écart des grilles de la fiche (`gap-4`
-          entre cartes, `gap-6` entre groupes du rail). */}
-      <div className="flex items-stretch gap-6 overflow-x-clip pt-4">
-        {/*
-          ── LA GRILLE A CÉDÉ LA PLACE À UN FLOTTANT ───────────────────────────
-
-          Cette zone était `grid lg:grid-cols-[18rem_1fr]`. Une grille impose ses
-          pistes sur TOUTE sa hauteur : le rail s'arrêtait après la fiche technique et
-          laissait dix-huit rems de vide sur des milliers de pixels, pendant que les
-          tableaux de droite étaient à l'étroit.
-
-          Le rail flotte donc, et chaque section ouvre son propre contexte de
-          formatage : elle se rétrécit tant qu'elle longe le rail, et reprend toute la
-          largeur dès qu'elle commence sous lui. Les trois règles et leur raisonnement
-          complet vivent dans `globals.css` — c'est du CSS pur, sans mesure ni
-          JavaScript.
-
-          `flow-root` sur le conteneur : sans lui, un flottant plus haut que ses
-          voisines déborderait hors de cette boîte et passerait sous la colonne
-          d'actualités.
-
-          `min-w-0` reste OBLIGATOIRE, et pour la raison notée plus bas : un enfant de
-          `flex` a une largeur minimale égale à son contenu, et les tableaux
-          dépasseraient leur colonne au lieu de défiler.
-        */}
-        <div className="min-w-0 flex-1 [display:flow-root]">
+      {/* Conteneur sidebar-page CoinGecko :
+          - < 1200px : 1 colonne, padding géré par .shell (15px)
+          - 1200–1500px : colonne principale px-[15px] + rail 48px à droite (ou 288px si déplié)
+          - >= 1501px : colonne principale px-4 (16px) + sidebar 288px -> 1360px utiles à 1680px+ */}
+      <div
+        {...(aside ? { 'data-sidebar-page': '' } : {})}
+        className="flex items-stretch overflow-x-clip pt-4"
+      >
+        <div
+          className={`min-w-0 flex-1 [display:flow-root]${aside ? ' 2lg:px-[15px] cg-wide:px-4' : ''}`}
+        >
           {/* ⚠️ ENVELOPPÉ, POUR LA MÊME RAISON QUE LA COLONNE D'ACTUALITÉS.
 
               Trois des quatre éléments reçus en prop étaient déjà enveloppés —
@@ -486,31 +344,21 @@ export function AssetLayoutFrame({
 function useStuck(): { sentinelRef: React.RefObject<HTMLDivElement | null>; stuck: boolean } {
   const sentinelRef = useRef<HTMLDivElement>(null)
   const [stuck, setStuck] = useState(false)
-  const [offset, setOffset] = useState(64)
-
-  useEffect(() => {
-    const measure = () => {
-      const header = document.querySelector<HTMLElement>('[data-site-header]')
-      setOffset(header?.getBoundingClientRect().height ?? 64)
-    }
-
-    measure()
-    window.addEventListener('resize', measure)
-    return () => window.removeEventListener('resize', measure)
-  }, [])
 
   useEffect(() => {
     const sentinel = sentinelRef.current
     if (!sentinel || typeof IntersectionObserver === 'undefined') return
 
+    /* L'en-tête principal est non-sticky (comme CoinGecko) : la sentinelle déclenche
+       la barre d'accompagnement dès qu'elle quitte le bord supérieur de la fenêtre. */
     const observer = new IntersectionObserver(
       ([entry]) => setStuck(!entry?.isIntersecting),
-      { rootMargin: `-${offset}px 0px 0px 0px`, threshold: 0 },
+      { rootMargin: '0px 0px 0px 0px', threshold: 0 },
     )
 
     observer.observe(sentinel)
     return () => observer.disconnect()
-  }, [offset])
+  }, [])
 
   return { sentinelRef, stuck }
 }

@@ -66,6 +66,8 @@
  * l'hydratation. Y prendre un nombre le rappellerait tout entier.
  */
 export const ASSET_CHART_HEIGHT = 569
+/** Hauteur du tracé sur mobile (< 768px / md), relevée sur CoinGecko (284px). */
+export const ASSET_CHART_HEIGHT_MOBILE = 284
 
 export interface ChartPoint {
   timestamp: number

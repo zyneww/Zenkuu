@@ -134,27 +134,18 @@ export function HeaderSearch({ onOpenOverlay }: { onOpenOverlay: () => void }) {
       {/* `IconButton` : le bouton-icône bordé du système, bâti sur le `Button` de
           shadcn/ui. `tooltip={false}` ici — la cible est tactile, et une infobulle sur
           mobile n'a pas de survol pour s'ouvrir ; l'étiquette porte seule le libellé. */}
-      <IconButton
-        variant="outline"
-        onClick={onOpenOverlay}
-        label={t('open')}
-        tooltip={false}
-        icon={Search}
-        className="md:hidden"
-      />
+      <span className="header-search-icon">
+        <IconButton
+          variant="outline"
+          onClick={onOpenOverlay}
+          label={t('open')}
+          tooltip={false}
+          icon={Search}
+        />
+      </span>
 
-      {/* ── ÉCRAN LARGE : le champ et son tiroir ───────────────────────────── */}
-      {/*
-        `Command` ENVELOPPE LE CHAMP ET LA LISTE, et il le faut : cmdk relie les deux
-        par un contexte React, pas par le DOM. La liste vit dans un portail — Radix
-        l'y met — donc à l'autre bout du document ; c'est ce contexte, et lui seul, qui
-        fait que les flèches tapées dans le champ déplacent la sélection dans le
-        panneau.
-
-        `shouldFilter={false}` : la recherche est faite par le serveur. Voir la note
-        de `SearchResults`, qui vaut pour les deux surfaces.
-      */}
-      <Command shouldFilter={false} className="hidden bg-transparent md:block">
+      <div className="header-search-field">
+        <Command shouldFilter={false} className="bg-transparent">
         <Popover
           open={focused}
           onOpenChange={(next) => {
@@ -207,7 +198,7 @@ export function HeaderSearch({ onOpenOverlay }: { onOpenOverlay: () => void }) {
                    gagnée revient aux menus de navigation, qui sont incompressibles. */
                 hideIcon
                 wrapperClassName="h-auto flex-1 border-0 p-0"
-                className="h-auto w-36 py-0 text-xs text-ink placeholder:text-ink-muted lg:w-44"
+                className="h-auto w-36 py-0 text-xs text-ink placeholder:text-ink-muted"
               />
 
               {search.query ? (
@@ -243,7 +234,7 @@ export function HeaderSearch({ onOpenOverlay }: { onOpenOverlay: () => void }) {
                   toujours dans les deux thèmes — `surface-muted` est le premier cran
                   au-dessus du canevas de chaque côté de la rampe.
                 */
-                <Kbd className="hidden shrink-0 bg-surface-muted text-micro lg:inline-flex" aria-hidden="true">
+                <Kbd className="hidden shrink-0 bg-surface-muted text-micro 2xl:inline-flex" aria-hidden="true">
                   {t('shortcut')}
                 </Kbd>
               )}
@@ -292,6 +283,7 @@ export function HeaderSearch({ onOpenOverlay }: { onOpenOverlay: () => void }) {
           </PopoverContent>
         </Popover>
       </Command>
+      </div>
     </div>
   )
 }

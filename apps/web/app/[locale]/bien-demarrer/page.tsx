@@ -111,7 +111,7 @@ export default async function BienDemarrerPage() {
       <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,14rem)_minmax(0,1fr)]">
         <nav
           aria-label={t('Sommaire')}
-          className="rounded-card border border-border-subtle bg-surface p-3 lg:sticky lg:top-20"
+          className="rounded-card border border-border-subtle bg-surface p-3 lg:sticky lg:top-4"
         >
           <p className="mb-2 px-1 text-micro font-semibold text-ink-muted">{t('Les cinq étapes')}</p>
           <ol className="space-y-0.5">

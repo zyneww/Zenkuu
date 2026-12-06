@@ -12,7 +12,6 @@ import { useLocale } from 'next-intl'
 import { usePhrase } from '@/components/locale/ContentProvider'
 import { useFormatters } from '@/components/locale/useFormatters'
 import {
-  ASSET_CHART_HEIGHT,
   OHLC_KINDS,
   nearestRow,
   type ChartCandle,
@@ -281,7 +280,7 @@ export function PriceChartInteractive({
   points,
   rate,
   currency,
-  height = ASSET_CHART_HEIGHT,
+  height,
   days,
   label,
   showVolume = false,
@@ -1050,8 +1049,8 @@ export function PriceChartInteractive({
   if (rows.length < 2) {
     return (
       <div
-        className="flex w-full items-center justify-center px-4 text-center text-xs text-ink-muted"
-        style={{ height }}
+        className={`flex w-full items-center justify-center px-4 text-center text-xs text-ink-muted${height === undefined ? ' h-[284px] md:h-[569px]' : ''}`}
+        style={height !== undefined ? { height } : undefined}
       >
         {t('Pas encore assez de relevés pour tracer une courbe.')}
       </div>
@@ -1078,11 +1077,8 @@ export function PriceChartInteractive({
       */}
       <div
         ref={cadreTrace}
-        /* `overscroll-contain` : quand la fenêtre atteint sa borne, le geste ne
-           « déborde » plus sur le défilement de la page. Sans lui, un cran de trop
-           fait sauter la page pendant qu'on croit encore zoomer. */
-        className="chart-plot relative min-h-0 overscroll-contain"
-        style={{ height }}
+        className={`chart-plot relative min-h-0 overscroll-contain${height === undefined ? ' h-[284px] md:h-[569px]' : ''}`}
+        style={height !== undefined ? { height } : undefined}
       >
         <PriceChartAm
           data={amData}

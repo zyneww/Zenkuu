@@ -83,25 +83,10 @@ export async function AssetShell({
 
   return (
     <>
-      {/*
-        ── LE FIL D'ARIANE RESPIRE PLUS EN HAUT QU'EN BAS, ET C'EST VOULU ─────────
-
-        Il était collé au filet de l'en-tête du site : douze pixels sous lui, aucun
-        au-dessus. Un fil d'Ariane n'appartient ni à la barre de navigation ni au titre
-        qui le suit — c'est une ligne de situation, et elle a besoin d'un blanc de
-        chaque côté pour se lire comme telle.
-
-        `pt-5` contre `pb-3` : le blanc du haut est plus large parce qu'il sépare deux
-        CHOSES DIFFÉRENTES — la barre du site et la page — quand celui du bas sépare
-        deux parties d'un même en-tête. Un interligne symétrique rattacherait
-        visuellement le fil à la barre.
-
-        Mesuré : le texte tombe à 109 px du haut de la fenêtre, soit 44 px sous le
-        filet de l'en-tête.
-      */}
-      <div className="pb-3 pt-5">
-        <AssetBreadcrumb assetClass={assetClass} id={data.id} name={data.name} />
-      </div>
+      <div data-asset-shell-head>
+        <div className="pb-3 pt-4">
+          <AssetBreadcrumb assetClass={assetClass} id={data.id} name={data.name} />
+        </div>
 
       {/* ⚠️ LE FILET SOUS L'IDENTITÉ TRAVERSE DE NOUVEAU LA PAGE, et il ne le faisait
           plus. La bande était passée DANS le cadre à deux colonnes pour aligner la
@@ -146,10 +131,8 @@ export async function AssetShell({
         />
       </div>
 
-      {/* La rangée d'onglets ferme le bandeau, comme chez la référence : fil, identité,
-          onglets, puis le contenu. Elle lit l'onglet actif dans le segment de route —
-          ce layout ne sait pas quelle sous-route il enveloppe. Voir `asset-tabs.ts`. */}
       <AssetTabs assetClass={assetClass} id={data.id} />
+      </div>
 
       {children}
     </>

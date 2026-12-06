@@ -2,6 +2,7 @@ import type { DataResult, NewsItem } from '@zenkuu/data'
 import { EmptyState } from '@zenkuu/ui'
 
 import { HomeNewsColumn } from '@/components/home/HomeNewsColumn'
+import { CollapsibleRightSidebar } from '@/components/layout/CollapsibleRightSidebar'
 import { getContent, getPhrase } from '@/lib/content'
 
 /**
@@ -84,8 +85,8 @@ export async function NewsSidebar({ news }: { news: DataResult<NewsItem[]> }) {
   const fr = await getContent()
   const t = await getPhrase()
 
-  if (!news.ok || news.data.length === 0) {
-    return (
+  const content =
+    !news.ok || news.data.length === 0 ? (
       <EmptyState
         title={fr.states.unavailableTitle}
         description={news.ok ? null : news.reason}
@@ -93,65 +94,18 @@ export async function NewsSidebar({ news }: { news: DataResult<NewsItem[]> }) {
         tone={news.ok ? 'neutral' : 'warning'}
         compact
       />
+    ) : (
+      <HomeNewsColumn articles={news.data} />
     )
-  }
 
   return (
-    <aside
-      aria-label={t('Actualités')}
-      /* ── LE FILET QUI SÉPARE LA COLONNE DU TABLEAU ──────────────────────────
-         C'est LA délimitation de la référence, et la seule qu'elle emploie ici : un
-         filet vertical d'un peu plus d'un pixel, sur toute la hauteur, entre le
-         classement et le panneau latéral. Relevé sur leur page à `1.25px`.
-
-         Il remplace les contours des deux blocs qu'il contient, et c'est un échange,
-         pas un ajout : une ligne dit « ceci n'est plus le tableau » mieux que deux
-         cartes posées dans le vide, parce qu'elle le dit UNE fois, sur toute la
-         hauteur, au lieu de le répéter bloc par bloc.
-
-         `border-l` + `pl-6` et non un `gap` de grille : la gouttière laisserait le
-         filet flotter au milieu du vide. Attaché à la colonne, il en marque le bord.
-
-         `lg:` seulement : sous ce point de rupture la colonne passe SOUS le tableau,
-         et un filet vertical y séparerait deux blocs déjà empilés l'un sur l'autre.
-
-         ⚠️ `self-stretch` ET NON `self-start`, et c'est ce qui donne au filet sa
-         hauteur. La grille de la page est en `items-start` : ses éléments se réduisent
-         à leur contenu, et le filet se serait arrêté à la fin du dernier article, à
-         mi-hauteur du tableau. Étiré, ce bloc épouse la rangée entière — et c'est le
-         DIV INTÉRIEUR qui colle, pas lui. C'est aussi ce que fait `AssetNewsAside`, et
-         pour la même raison. */
-      /* `border-l-[1.25px]` : la valeur relevée sur `aside#right-sidebar`, et non le
-         pixel entier de `border-l`. Le quart de pixel se voit — c'est un filet plus
-         dense qu'un trait de un, plus léger qu'un de deux. */
-      className="lg:self-stretch lg:border-l-[1.25px] lg:border-border-subtle lg:pl-6"
+    <CollapsibleRightSidebar
+      ariaLabel={t('Actualités')}
+      title={t('Actualités')}
+      tabLabel={t('Actualités')}
+      count={news.ok ? news.data.length : 0}
     >
-      {/* `min-h-0` sur la surface défilante est OBLIGATOIRE et son absence ne se voit
-          pas : un enfant de conteneur flexible a une hauteur minimale égale à son
-          contenu, si bien que le `max-h` du parent n'aurait aucun effet et que la
-          colonne dépasserait la fenêtre sans jamais montrer d'ascenseur.
-
-          ── L'ASCENSEUR DÉFILE, MAIS NE SE DESSINE PLUS ────────────────────
-
-          Cette colonne portait la SEULE barre de défilement visible du site — une
-          gouttière claire de seize pixels, courant sur toute la hauteur de la fenêtre,
-          juste à côté du filet d'un pixel qui délimite la colonne. Deux verticales
-          parallèles d'épaisseurs très inégales, dont une seule sépare quelque chose :
-          la barre pesait plus lourd que la délimitation qu'elle longeait.
-
-          `scrollbar-none` la retire sans rien retirer au défilement : molette, pavé
-          tactile, touches et glisser fonctionnent à l'identique. Ce qui dit que la
-          colonne continue reste ce qui le disait déjà — un article coupé par le bas du
-          cadre, ce qu'aucune barre n'était nécessaire pour annoncer. */}
-      {/* ⚠️ LE DÉCALAGE RESTE CELUI DE L'EN-TÊTE, ET C'EST UN ÉCART ASSUMÉ. La
-          référence colle son panneau à `top: 0` parce que son en-tête défile
-          entièrement — rien ne le surplombe une fois la page descendue. Celui de
-          ZENKUU est collant : coller le panneau à 0 le glisserait dessous. */}
-      <div className="flex flex-col gap-3 lg:sticky lg:top-[calc(var(--header-height)+1rem)] lg:max-h-[calc(100dvh-var(--header-height)-2rem)]">
-        <div className="scrollbar-none flex min-h-0 flex-col gap-3 overflow-y-auto overscroll-contain">
-          <HomeNewsColumn articles={news.data} />
-        </div>
-      </div>
-    </aside>
+      {content}
+    </CollapsibleRightSidebar>
   )
 }

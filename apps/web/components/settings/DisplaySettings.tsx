@@ -6,7 +6,6 @@ import {
   ChevronRight,
   Coins,
   Languages,
-  LayoutGrid,
   MonitorCog,
   Moon,
   Sun,
@@ -20,7 +19,7 @@ import { currencyFlag, languageFlag } from '@/components/settings/flags'
 import { getLanguage, LANGUAGES } from '@/components/settings/languages'
 import { SegmentedRadioGroup } from '@/components/settings/SegmentedRadioGroup'
 import { useLanguageChoice } from '@/components/settings/useLanguageChoice'
-import { useSettings, type LayoutMode, type ThemeMode } from '@/lib/stores/settings'
+import { useSettings, type ThemeMode } from '@/lib/stores/settings'
 import { getCurrency, type CurrencyGroup } from '@zenkuu/data'
 
 /**
@@ -138,7 +137,7 @@ export function DisplaySettings({
      interface anglaise. Les chaînes vivent en français dans le code, comme partout
      ici ; c'est `usePhrase` qui les traduit, et il manquait. */
   const t = usePhrase()
-  const { theme, setTheme, layout, setLayout } = useSettings()
+  const { theme, setTheme } = useSettings()
   /* ⚠️ LA LANGUE VIENT DE LA ROUTE, PLUS DU MAGASIN. `useSettings().setLanguage`
      n'écrivait qu'une clé de stockage : choisir « English » refermait ce menu et
      laissait la page en français, tout en affichant « EN » sur la ligne. Voir
@@ -251,37 +250,6 @@ export function DisplaySettings({
           })}
         />
       </div>
-
-      {/*
-        ── L'AFFICHAGE : COMPACT OU ÉTIRÉ ─────────────────────────────────────
-
-        C'ÉTAIT UN RENVOI vers un sous-écran, au motif que deux options portant chacune
-        une phrase d'explication ne tiennent pas sur une ligne de 288 pixels. La phrase
-        était le problème, pas la ligne : « Compact » et « Étirée » se comprennent en se
-        voyant appliquer, et le sous-écran coûtait deux clics et une lecture pour un
-        réglage à deux valeurs.
-      */}
-      <div className="flex items-center gap-2.5 rounded-card px-2 py-2 text-sm text-ink">
-        <span className="shrink-0 text-ink-muted">
-          <LayoutGrid className="h-4 w-4" aria-hidden="true" />
-        </span>
-        <span className="flex-1 text-left">{t('Affichage')}</span>
-
-        <SegmentedRadioGroup
-          ariaLabel={t('Affichage')}
-          value={layout}
-          onChange={setLayout}
-          /* Assez large pour que « Compact » et « Étirée » — et leurs traductions,
-             plus longues en allemand — tiennent SANS troncature : un segment coupé en
-             « Comp… » ne se lit plus, et c'est le seul mot qui distingue les deux. */
-          className="w-[10.5rem]"
-          options={LAYOUT_CHOICES.map((choice) => ({
-            value: choice.value,
-            label: t(choice.label),
-            a11yLabel: t(choice.description),
-          }))}
-        />
-      </div>
     </div>
   )
 }
@@ -297,22 +265,6 @@ const THEME_CHOICES: { value: ThemeMode; label: string; icon: typeof Sun }[] = [
   { value: 'light', label: 'Clair', icon: Sun },
   { value: 'dark', label: 'Sombre', icon: Moon },
   { value: 'system', label: 'Suivre l’appareil', icon: MonitorCog },
-]
-
-/** Les deux largeurs de fiche, avec ce que chacune change réellement. */
-const LAYOUT_CHOICES: { value: LayoutMode; label: string; description: string }[] = [
-  {
-    value: 'compact',
-    label: 'Compact',
-    description:
-      'La barre de navigation et la fiche se bornent à 1 680 px et se centrent, à la manière de CoinGecko. C’est l’affichage par défaut.',
-  },
-  {
-    value: 'wide',
-    label: 'Étirée',
-    description:
-      'La barre de navigation et la fiche occupent toute la largeur de l’écran, à la manière de CoinMarketCap. Les autres pages ne changent pas.',
-  },
 ]
 
 /** L'écran secondaire : un en-tête à flèche de retour, puis une liste qui défile. */

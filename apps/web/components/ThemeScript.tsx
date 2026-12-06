@@ -12,6 +12,7 @@ export const THEME_STORAGE_KEY = 'zenkuu-theme'
  * revenus au moins une fois — disons dans quelques mois.
  */
 const LEGACY_GLASS_KEY = 'zenkuu-glass'
+const LEGACY_LAYOUT_KEY = 'zenkuu-layout'
 
 /**
  * Applique le thème AVANT la première peinture.
@@ -49,15 +50,6 @@ const LEGACY_GLASS_KEY = 'zenkuu-glass'
  * nettoyage garantit qu'aucune clé orpheline ne subsiste, y compris chez ceux qui
  * n'ouvriront jamais le panneau de réglages.
  */
-/**
- * Clé de la largeur de fiche — même mécanique que le thème, même raison.
- *
- * Le réglage « Étirée » retire le plafond de largeur des fiches d'actif. Lu
- * seulement à l'hydratation, il ferait sauter toute la page d'une largeur à l'autre
- * après la première peinture. Il est donc appliqué ici, avant.
- */
-export const LAYOUT_STORAGE_KEY = 'zenkuu-layout'
-
 const script = `
 (function () {
   try {
@@ -72,10 +64,9 @@ const script = `
           && !!window.matchMedia
           && window.matchMedia('(prefers-color-scheme: dark)').matches);
     document.documentElement.classList.toggle('dark', dark);
-    if (localStorage.getItem('${LAYOUT_STORAGE_KEY}') === 'wide') {
-      document.documentElement.setAttribute('data-layout', 'wide');
-    }
+    document.documentElement.removeAttribute('data-layout');
     localStorage.removeItem('${LEGACY_GLASS_KEY}');
+    localStorage.removeItem('${LEGACY_LAYOUT_KEY}');
   } catch (e) {
     /* localStorage indisponible (navigation privée stricte) : la préférence système
        reste lisible, elle, et c'est elle qui décide — le choix mémorisé n'ayant pas

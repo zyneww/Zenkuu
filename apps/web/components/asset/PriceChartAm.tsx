@@ -80,7 +80,7 @@ export interface AmCompare {
 export interface PriceChartAmProps {
   data: AmPoint[]
   /** Hauteur totale du cadre, bande de volume comprise. */
-  height: number
+  height?: number
   /** Étiquette de la région, pour les technologies d'assistance. */
   label: string
   /** Couleur de la courbe principale — la teinte de tendance. */
@@ -984,8 +984,8 @@ export function PriceChartAm({
       ref={holder}
       role="img"
       aria-label={label}
-      className="w-full"
-      style={{ height }}
+      className={height !== undefined ? 'w-full' : 'h-full w-full'}
+      style={height !== undefined ? { height } : undefined}
     />
   )
 }

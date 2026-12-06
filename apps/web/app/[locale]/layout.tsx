@@ -7,7 +7,7 @@ import { getLocale, getMessages, setRequestLocale } from 'next-intl/server'
 import { routing } from '@/i18n/routing'
 import { isRtl } from '@/components/settings/languages'
 
-import { getExchangeRates } from '@zenkuu/data'
+import { getCryptoGlobalStats, getExchangeRates } from '@zenkuu/data'
 
 import { BackToTop } from '@/components/BackToTop'
 import { ContentProvider } from '@/components/locale/ContentProvider'
@@ -290,16 +290,13 @@ export default async function RootLayout({
      ni requête supplémentaire côté client. */
   const deviseSuggeree = currencyFromAcceptLanguage((await headers()).get('accept-language'))
 
-  const [rates, messages, content] = await Promise.all([
-    // Les taux de change sont le SEUL chargement de données du layout, et c'est
-    // assumé : la devise d'affichage vaut pour tout le site, il faut donc les
-    // connaître avant de rendre quoi que ce soit. Le TTL d'une heure les aligne sur
-    // la cadence réelle de publication de la BCE — un taux par jour ouvré — sans
-    // écraser le `revalidate` des pages plus rapides.
+  const [rates, globalStatsResult, messages, content] = await Promise.all([
     getExchangeRates(),
+    getCryptoGlobalStats('eur'),
     getMessages(),
     getContent(),
   ])
+  const globalStats = globalStatsResult.ok ? globalStatsResult.data : null
 
   return (
     // `suppressHydrationWarning` : ThemeScript modifie `class` avant l'hydratation,
@@ -404,43 +401,21 @@ export default async function RootLayout({
                   quand on les cherche. En haut de CHAQUE page, ils occupaient une
                   rangée entière pour des valeurs qu'on ne lit pas en passant. */}
 
-              <NavBar accountsEnabled={ACCOUNTS_ENABLED} socialProviders={CONFIGURED_PROVIDERS} />
+              <NavBar
+                accountsEnabled={ACCOUNTS_ENABLED}
+                socialProviders={CONFIGURED_PROVIDERS}
+                globalStats={globalStats}
+              />
 
-              {/*
-                `tabIndex={-1}` : une cible de lien d'évitement DOIT être focusable.
-
-                Sans lui, le lien « aller au contenu » juste au-dessus déplace le
-                défilement mais PAS le focus — la tabulation suivante repart de
-                l'en-tête, donc du menu qu'on venait de sauter. Le défaut est ancien et
-                silencieux : rien ne le signale, le lien a l'air de fonctionner.
-
-                Le même attribut sert au bouton de retour en haut, qui rend le focus
-                ici après avoir remonté la page. Voir `BackToTop`.
-
-                `-1` et non `0` : la cible ne doit pas ENTRER dans l'ordre de
-                tabulation — on ne veut pas d'un arrêt supplémentaire sur un conteneur
-                à chaque parcours de la page —, seulement pouvoir recevoir le focus
-                quand on le lui donne par programme.
-              */}
-              <main id="contenu" tabIndex={-1} className="shell py-6">
+              <main id="contenu" tabIndex={-1} className="shell py-4 2lg:py-5">
                 {children}
               </main>
 
               <Footer />
 
-              {/* ⚠️ LA MARGE QUI ÉVITE QUE LA BARRE MANGE LA FIN DE LA PAGE.
-
-                  La barre d'onglets est `fixed` : elle ne pousse rien et recouvre donc
-                  les derniers 56 px du document. Sur le pied de page, cela cache la
-                  dernière rangée de liens ; sur un tableau, la dernière ligne — et
-                  rien à l'écran ne dit qu'il y a quelque chose dessous.
-
-                  Un espace de la hauteur de la barre, plus la zone de sécurité de
-                  l'appareil, rend cette fin de page atteignable. Il disparaît sous
-                  `lg`, où la barre n'existe pas. */}
               <div
                 aria-hidden="true"
-                className="h-[calc(3.5rem+env(safe-area-inset-bottom))] lg:hidden"
+                className="h-[calc(60px+env(safe-area-inset-bottom))] sm:hidden"
               />
 
               {/* Hors du `main` : il flotte au-dessus de la page entière, pied de page

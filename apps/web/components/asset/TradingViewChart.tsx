@@ -2,7 +2,6 @@
 
 import { useEffect, useRef } from 'react'
 
-import { ASSET_CHART_HEIGHT } from '@/components/asset/chart-kinds'
 import { usePhrase } from '@/components/locale/ContentProvider'
 import { useSettings } from '@/lib/stores/settings'
 
@@ -177,7 +176,7 @@ export function TradingViewChart({
       nombre, sinon le saut revient.
     */
     <div className="overflow-hidden rounded-card border border-border-subtle">
-      <div ref={containerRef} className="w-full" style={{ height: ASSET_CHART_HEIGHT }} />
+      <div ref={containerRef} className="h-[284px] w-full md:h-[569px]" />
       {/* ⚠️ CETTE LIGNE DISAIT « SUR LA PAIRE BINANCE », ET C'EST DEVENU FAUX.
           Elle datait du symbole construit en dur ; la traduction choisit désormais la
           place la plus active parmi celles que TradingView cote, et ce n'est Binance

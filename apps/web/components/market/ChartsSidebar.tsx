@@ -88,7 +88,7 @@ export function ChartsSidebar({ current }: { current: string }) {
       aria-label={t('Analyses')}
       className="hidden w-[187px] shrink-0 border-r border-border-subtle pr-4 lg:block"
     >
-      <div className="sticky top-[calc(var(--header-height)+1rem)] space-y-4">
+      <div className="sticky top-4 space-y-4">
         <label className="relative block">
           <span className="sr-only">{t('Filtrer les analyses')}</span>
           <Search

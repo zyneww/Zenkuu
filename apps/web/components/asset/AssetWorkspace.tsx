@@ -1942,31 +1942,22 @@ function OverviewTab({
           showTooltipChange={showTooltipChange}
         />
       ) : (
-        <PriceChart
-          points={history.points.map((point) => ({ ...point, price: point.price * rate }))}
-          currency={currency}
-          label={label}
-          /* LA MÊME hauteur que le graphique interactif, et c'est ce qui évite le
-             décalage de mise en page au moment de la bascule — voir la note de
-             `ASSET_CHART_HEIGHT`. */
-          height={ASSET_CHART_HEIGHT}
-          /* La même règle que sur le graphique interactif, et il FAUT qu'elle soit la
-             même : ce tracé SVG est celui qu'on voit avant l'hydratation, et deux
-             échelles différentes feraient sauter les étiquettes de l'axe au moment de
-             la bascule. */
-          /* `formatAxisMoney` et non plus `formatCompactAxis` / `formatNumber` : le
-             graphique interactif écrit désormais « $55.00 » sur son échelle, et ce
-             tracé-ci est celui qu'on voit AVANT lui. Deux formats feraient sauter les
-             étiquettes au moment de la bascule — c'est tout l'objet de la note. */
-          formatPrice={(value) => nombres.axisMoney(value, currency, compactValues)}
-          formatDate={(timestamp) =>
-            new Intl.DateTimeFormat(locale,
-              days <= 1
-                ? { hour: '2-digit', minute: '2-digit' }
-                : { day: 'numeric', month: 'short' },
-            ).format(new Date(timestamp))
-          }
-        />
+        <div className="h-[284px] overflow-hidden md:h-[569px]">
+          <PriceChart
+            points={history.points.map((point) => ({ ...point, price: point.price * rate }))}
+            currency={currency}
+            label={label}
+            height={ASSET_CHART_HEIGHT}
+            formatPrice={(value) => nombres.axisMoney(value, currency, compactValues)}
+            formatDate={(timestamp) =>
+              new Intl.DateTimeFormat(locale,
+                days <= 1
+                  ? { hour: '2-digit', minute: '2-digit' }
+                  : { day: 'numeric', month: 'short' },
+              ).format(new Date(timestamp))
+            }
+          />
+        </div>
       )}
     </div>
   )

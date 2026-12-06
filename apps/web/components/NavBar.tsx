@@ -3,6 +3,8 @@
 import { Link } from '@/i18n/navigation'
 import { useCallback, useState } from 'react'
 
+import type { GlobalMarketStats } from '@zenkuu/data'
+
 import { NAV_MENUS } from '@/content/navigation'
 import { ZenkuuWordmark } from '@/components/BrandMark'
 import { useContent } from '@/components/locale/ContentProvider'
@@ -10,6 +12,7 @@ import { AccountControl } from '@/components/account/AccountControl'
 import { MobileNav } from '@/components/nav/MobileNav'
 import { MobileTabBar } from '@/components/nav/MobileTabBar'
 import { NavMenus } from '@/components/nav/NavMenus'
+import { TopGlobalBar } from '@/components/nav/TopGlobalBar'
 import { PreferenceOverlay, type PreferenceTab } from '@/components/settings/PreferenceOverlay'
 import { ThemeSync } from '@/components/settings/ThemeSync'
 import { HeaderSearch } from '@/components/search/HeaderSearch'
@@ -53,16 +56,11 @@ import { SearchOverlay } from '@/components/search/SearchOverlay'
 export function NavBar({
   accountsEnabled,
   socialProviders,
+  globalStats = null,
 }: {
   accountsEnabled: boolean
-  /**
-   * Fournisseurs d'identité dont les identifiants sont renseignés.
-   *
-   * Traverse en prop pour la même raison qu'`accountsEnabled` : c'est la lecture d'une
-   * variable d'environnement, donc une opération serveur, dont seul le RÉSULTAT —
-   * trois libellés au plus — a sa place dans le paquet client.
-   */
   socialProviders: readonly string[]
+  globalStats?: GlobalMarketStats | null
 }) {
   /* L'ouverture du tiroir est tenue ICI, parce que DEUX contrôles la commandent : le
      bouton de l'en-tête et l'entrée « Menu » de la barre du bas. Deux tiroirs, chacun
@@ -137,53 +135,14 @@ export function NavBar({
           d'actif. Un attribut plutôt qu'un sélecteur de classe : `header.sticky`
           marcherait jusqu'au jour où quelqu'un remplacerait `sticky` par autre chose,
           et la barre se glisserait alors silencieusement sous la navigation. */}
-      <header
-        data-site-header
-        /* ── PHASE 3 : `bg-canvas/80 backdrop-blur-md`, LES VALEURS DU DOCUMENT ─────
+      {/* En-tête double rangée non-sticky, fidèle aux dimensions CoinGecko :
+          - Desktop (>= 1200px / 2lg) : TopGlobalBar (52px) puis barre de nav (64px) = 116px (+ 2px filets)
+          - Mobile / Tablette (< 1200px) : barre de nav (56px) puis TopGlobalBar (32px) dessous */}
+      <header data-site-header className="flex flex-col bg-canvas">
+        <TopGlobalBar stats={globalStats} />
 
-            À 95 % d'opacité, le flou ne servait à rien : il n'y avait presque rien à
-            travers quoi flouter. À 80 %, le contenu défile visiblement sous la barre et
-            le flou devient ce qu'il doit être — une matière, pas un réglage.
-
-            ── CE QUE JE N'APPLIQUE PAS DE LA PHASE 3, ET POURQUOI ────────────
-
-            ⚠️ PAS DE PILULE DE NAVIGATION FLOTTANTE. Le document décrit une barre
-            aérienne où les menus vivent dans une pilule centrale à fond translucide.
-            C'est une belle forme, et elle DÉFERAIT un travail demandé explicitement :
-            l'en-tête a été calé sur les mesures de CoinGecko — logo 32 px, liens 13 px
-            en graisse 400, hauteur 64 px, conteneur 1 680 px — et l'alignement des
-            menus sur la première lettre de leur intitulé a été vérifié à ZÉRO PIXEL
-            d'écart.
-
-            Une pilule centrale recentre les menus et casse cet alignement. Entre une
-            consigne précise, exécutée et mesurée, et une suggestion générale d'un
-            document de style, je garde la première. Le jour où la pilule est voulue
-            malgré cela, c'est une décision à prendre en connaissance de ce qu'elle
-            coûte. */
-        className="sticky top-0 z-50 border-b border-border-subtle bg-canvas/80 backdrop-blur-md"
-      >
-        {/* `gap-4` sur grand écran, `gap-2` en dessous : à 393 px, quatre écarts de
-            seize pixels coûtent un huitième de la largeur à des éléments déjà serrés. */}
-        {/*
-          `shell-bleed` et non `shell` : la barre traverse l'écran, logo au bord gauche
-          et actions au bord droit. Voir l'en-tête du composant pour le motif du
-          changement — et `globals.css`, où les deux largeurs sont définies.
-        */}
-        <div
-          /* `h-[var(--header-height)]` et non `h-16` : la même valeur sert de décalage
-             aux en-têtes collants de `MarketTable`, qui se glisseraient derrière celui-ci
-             si les deux divergeaient. Voir `--header-height` dans globals.css. */
-          /* `shell-header` et non `shell-bleed` : la largeur du CONTENU de la barre
-             suit désormais le réglage d'affichage — centrée sur 1 680 px en
-             « Compact » (CoinGecko), étalée bord à bord en « Étirée »
-             (CoinMarketCap). Le filet du `<header>` reste traversant dans les deux
-             cas. Voir `.shell-header` dans globals.css. */
-          /* `lg:gap-6` et non `gap-4` : mesuré chez CoinGecko le 2026-09-05, 32 px
-             séparent le bord droit de leur logo du premier libellé de menu. Le nôtre
-             tombait à 24 une fois le logo resserré — 16 de gouttière plus les 8 de
-             rembourrage gauche du premier menu. 24 + 8 rendent les 32 relevés. */
-          className="shell-header flex h-[var(--header-height)] items-center gap-2 lg:gap-6"
-        >
+        <div className="order-1 border-b border-border-subtle 2lg:order-2">
+          <div className="nav-header-shell shell-header flex h-14 items-center gap-2 2lg:h-16 2lg:gap-4">
           {/*
             LE TIROIR EST LE PREMIER ÉLÉMENT DE LA BARRE, avant le logo.
 
@@ -373,6 +332,7 @@ export function NavBar({
               donc l'accès aux réglages, ce qui était le seul acquis à préserver.
             */}
             <AccountControl available={accountsEnabled} onOpenAuth={setAuthMode} />
+          </div>
           </div>
         </div>
       </header>
