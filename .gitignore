@@ -136,3 +136,20 @@ build-output.txt
 docs/references/coingecko/
 docs/references/zenkuu-avant/
 docs/references/zenkuu-apres/
+
+# Fichiers de travail, documentation interne, configuration d'agents et scripts d'audit
+# (conservés en local mais exclus de GitHub)
+.claude/
+docs/
+apps/web/docs/
+/*.md
+!README.md
+apps/web/AGENTS.md
+apps/web/CLAUDE.md
+/cj.txt
+/sc.json
+/gitbook-docs.yaml
+/skills-lock.json
+scripts/audit-*.mjs
+scripts/decouvrir-routes.mjs
+scripts/routes-audit.mjs
