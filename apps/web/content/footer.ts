@@ -2,6 +2,7 @@ import type { ComponentType } from 'react'
 
 import { InstagramGlyph } from '@/components/BrandIcons'
 import type { AppHref } from '@/i18n/navigation'
+import { HELP_CENTER_URL } from '@/lib/help-center'
 
 /**
  * Contenu du pied de page.
@@ -184,13 +185,13 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
       { label: 'Nouveautés', href: '/nouveautes' },
       { label: 'Bien démarrer', href: '/bien-demarrer' },
       { label: 'Glossaire', href: '/glossaire' },
-      { label: 'Centre d’aide', href: '/aide' },
+      { label: 'Centre d’aide', href: HELP_CENTER_URL, external: true },
     ],
   },
 ]
 
 export const UTILITY_LINKS: FooterLink[] = [
-  { label: 'Centre d’aide', href: '/aide' },
+  { label: 'Centre d’aide', href: HELP_CENTER_URL, external: true },
   { label: 'À propos', href: '/a-propos' },
   { label: 'Widget bandeau', href: '/embed/ticker' },
   { label: 'Glossaire', href: '/glossaire' },
@@ -220,7 +221,7 @@ export const LEGAL_LINKS: FooterLink[] = [
      (`DATA_SOURCES`), nommées et liées dans la même barre, et l'attribution CoinGecko
      qui la suit. Le lecteur voit donc toujours qui publie les chiffres ; il ne lit
      plus notre explication de la façon dont nous les traitons. */
-  { label: 'Centre d’aide', href: '/aide' },
+  { label: 'Centre d’aide', href: HELP_CENTER_URL, external: true },
 ]
 
 /**

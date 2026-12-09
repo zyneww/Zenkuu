@@ -7,6 +7,7 @@ import { usePhrase } from '@/components/locale/ContentProvider'
 import type { AuthMode } from '@/components/account/auth-mode'
 import { Link } from '@/i18n/navigation'
 import { authClient } from '@/lib/auth-client'
+import { HELP_CENTER_URL } from '@/lib/help-center'
 import { PASSWORD_MIN } from '@/lib/password-rules'
 
 /**
@@ -271,13 +272,14 @@ export function PasswordForm({
             {t('Conditions d’utilisation')}
           </Link>{' '}
           {t('et la')}{' '}
-          <Link
-            href="/aide"
-            onClick={onSuccess}
+          <a
+            href={HELP_CENTER_URL}
+            target="_blank"
+            rel="noopener noreferrer"
             className="font-medium text-[#3b82f6] hover:underline"
           >
             {t('Politique de confidentialité')}
-          </Link>
+          </a>
           .
         </p>
       ) : null}

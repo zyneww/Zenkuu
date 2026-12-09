@@ -29,6 +29,7 @@ import {
 } from 'lucide-react'
 
 import type { AppHref } from '@/i18n/navigation'
+import { HELP_CENTER_URL } from '@/lib/help-center'
 
 /**
  * Structure de la navigation principale.
@@ -68,6 +69,8 @@ export interface NavItem {
   description: string
   icon: LucideIcon
   href?: AppHref
+  /** Lien externe (ex. documentation GitBook) ouvert dans un nouvel onglet. */
+  externalHref?: `https://${string}`
   ready: boolean
 }
 
@@ -546,9 +549,9 @@ export const NAV_MENUS: NavMenu[] = [
         items: [
           {
             label: 'Centre d’aide',
-            description: 'Les questions qui reviennent, et leurs réponses',
+            description: 'Documentation complète et guide d’utilisation sur GitBook',
             icon: LifeBuoy,
-            href: '/aide',
+            externalHref: HELP_CENTER_URL,
             ready: true,
           },
           {

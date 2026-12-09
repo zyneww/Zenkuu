@@ -466,7 +466,21 @@ function MenuColumns({ menu }: { menu: NavMenu }) {
 
               return (
                 <li key={`${section.label ?? ''}-${item.label}`}>
-                  {item.ready && item.href ? (
+                  {item.ready && item.externalHref ? (
+                    <a
+                      href={item.externalHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title={t(item.description)}
+                      className="group flex items-center gap-2.5 rounded-control px-3 py-2 transition-colors duration-150 hover:bg-surface-hover"
+                    >
+                      <Icon
+                        className="h-4 w-4 shrink-0 text-ink-muted transition-colors duration-150 group-hover:text-brand"
+                        aria-hidden="true"
+                      />
+                      <span className="truncate text-[13.5px] font-medium leading-snug text-ink">{t(item.label)}</span>
+                    </a>
+                  ) : item.ready && item.href ? (
                     <Link
                       href={item.href}
                       /*

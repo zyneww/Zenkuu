@@ -295,7 +295,24 @@ export function MobileNav({
 
                               return (
                                 <li key={`${menu.label}-${section.label ?? ''}-${item.label}`}>
-                                  {item.ready && item.href ? (
+                                  {item.ready && item.externalHref ? (
+                                    <a
+                                      href={item.externalHref}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="flex min-h-12 items-center gap-3 rounded-card px-1 text-ink-muted transition-colors duration-150 active:bg-surface-muted"
+                                    >
+                                      <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                                      <span className="min-w-0">
+                                        <span className="block text-sm font-medium text-ink">
+                                          {t(item.label)}
+                                        </span>
+                                        <span className="block truncate text-xs text-ink-muted">
+                                          {t(item.description)}
+                                        </span>
+                                      </span>
+                                    </a>
+                                  ) : item.ready && item.href ? (
                                     <Link
                                       href={item.href}
                                       /* 48 px de haut : la hauteur confortable d'une
