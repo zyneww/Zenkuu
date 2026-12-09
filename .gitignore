@@ -141,6 +141,8 @@ docs/references/zenkuu-apres/
 # (conservés en local mais exclus de GitHub)
 .claude/
 docs/*
+!docs/fr/
+!docs/en/
 !docs/guide/
 apps/web/docs/
 /*.md
