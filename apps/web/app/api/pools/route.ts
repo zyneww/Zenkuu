@@ -77,6 +77,6 @@ export async function GET(request: Request) {
      * afficher une variation « 5 min » vieille de plusieurs minutes, c'est-à-dire un
      * chiffre faux et pas seulement tiède.
      */
-    { headers: { 'Cache-Control': 'private, max-age=60' } },
+    { headers: { 'Cache-Control': 'public, max-age=30, s-maxage=60, stale-while-revalidate=120' } },
   )
 }

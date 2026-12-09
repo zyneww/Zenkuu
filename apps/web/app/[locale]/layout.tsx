@@ -7,14 +7,12 @@ import { getLocale, getMessages, setRequestLocale } from 'next-intl/server'
 import { routing } from '@/i18n/routing'
 import { isRtl } from '@/components/settings/languages'
 
-import { getCryptoGlobalStats, getExchangeRates } from '@zenkuu/data'
+import { getExchangeRates } from '@zenkuu/data'
 
 import { BackToTop } from '@/components/BackToTop'
 import { ContentProvider } from '@/components/locale/ContentProvider'
-import { headers } from 'next/headers'
 
 import { CurrencyProvider } from '@/components/locale/CurrencyProvider'
-import { currencyFromAcceptLanguage } from '@/lib/accept-language'
 import { stripFunctions } from '@/content/locales'
 import { Footer } from '@/components/Footer'
 import { NavBar } from '@/components/NavBar'
@@ -30,33 +28,6 @@ import { SITE_URL, languageAlternates } from '@/lib/site'
 // `app/[locale]/`, quand la feuille de style reste à la racine de `app/` — elle ne
 // dépend d'aucune langue.
 import '@/app/globals.css'
-
-/*
- * ══════════════════════════════════════════════════════════════════════════════
- * FONT AWESOME — LE CÂBLAGE, SANS LEQUEL LES ICÔNES SORTENT ÉNORMES
- * ══════════════════════════════════════════════════════════════════════════════
- *
- * `@fortawesome/fontawesome-svg-core` injecte normalement sa feuille de style lui-même,
- * en posant un `<style>` dans le `<head>` au premier rendu d'icône. Next.js BLOQUE cette
- * injection : sans la feuille, chaque SVG s'affiche à sa taille intrinsèque, c'est-à-dire
- * plein écran. C'est le défaut que la documentation officielle traite en premier.
- *
- * Les deux lignes vont donc ensemble et dans cet ordre : on importe la feuille nous-mêmes,
- * puis on coupe l'injection automatique devenue inutile. Retirer l'une sans l'autre
- * ramène le défaut.
- *
- * ⚠️ AUCUNE ICÔNE FONT AWESOME N'EST ENCORE POSÉE SUR LE SITE, et c'est délibéré :
- * l'audit d'iconographie n'a trouvé AUCUN jeu incohérent à remplacer. Les cinq jeux
- * maison existent tous pour une raison écrite dans leur propre en-tête — la charte de
- * Google interdit son logotype monochrome sur un bouton de connexion, les vignettes de
- * matières premières sont des carrés colorés que Font Awesome ne sait pas rendre. Le
- * câblage est ici pour que `/add-icon` fonctionne et que la PROCHAINE icône du site soit
- * une Font Awesome ; il ne sert pas à en remplacer une qui va bien. Voir `.font-awesome.md`.
- */
-import { config } from '@fortawesome/fontawesome-svg-core'
-import '@fortawesome/fontawesome-svg-core/styles.css'
-
-config.autoAddCss = false
 
 /**
  * Police d'INTERFACE ET D'AFFICHAGE — Inter.
@@ -279,24 +250,11 @@ export default async function RootLayout({
   // bénéfice de `generateStaticParams` ci-dessus.
   setRequestLocale(locale)
 
-  /* ⚠️ `headers()` REND CETTE MISE EN PAGE DYNAMIQUE, et c'est le prix à payer.
-
-     Lire un en-tête de requête interdit à Next.js de rendre la coque une fois pour
-     toutes : chaque visite la reconstruit. Le coût est réel mais borné — les PAGES
-     gardent leur `revalidate`, seule l'enveloppe est recalculée, et son unique
-     chargement (les taux de change) reste en cache une heure.
-
-     C'est la seule façon d'avoir la devise du visiteur sans service de géolocalisation
-     ni requête supplémentaire côté client. */
-  const deviseSuggeree = currencyFromAcceptLanguage((await headers()).get('accept-language'))
-
-  const [rates, globalStatsResult, messages, content] = await Promise.all([
+  const [rates, messages, content] = await Promise.all([
     getExchangeRates(),
-    getCryptoGlobalStats('eur'),
     getMessages(),
     getContent(),
   ])
-  const globalStats = globalStatsResult.ok ? globalStatsResult.data : null
 
   return (
     // `suppressHydrationWarning` : ThemeScript modifie `class` avant l'hydratation,
@@ -320,6 +278,9 @@ export default async function RootLayout({
       suppressHydrationWarning
     >
       <head>
+        <link rel="preconnect" href="https://coin-images.coingecko.com" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://assets.coingecko.com" />
+        <link rel="dns-prefetch" href="https://s3.tradingview.com" />
         <ThemeScript />
         <OrganizationJsonLd />
       </head>
@@ -337,10 +298,7 @@ export default async function RootLayout({
             {/* La devise suggérée par le navigateur — voir `accept-language.ts` pour
                 ce que l'en-tête porte, et `CurrencyProvider` pour la règle qui la fait
                 céder devant tout choix explicite. */}
-            <CurrencyProvider
-              rates={rates.ok ? rates.data : null}
-              suggested={deviseSuggeree}
-            >
+            <CurrencyProvider rates={rates.ok ? rates.data : null}>
               {/*
                 ── UN SEUL FOURNISSEUR D'INFOBULLES POUR TOUT LE SITE ──────────
 
@@ -404,7 +362,6 @@ export default async function RootLayout({
               <NavBar
                 accountsEnabled={ACCOUNTS_ENABLED}
                 socialProviders={CONFIGURED_PROVIDERS}
-                globalStats={globalStats}
               />
 
               <main id="contenu" tabIndex={-1} className="shell py-4 2lg:py-5">

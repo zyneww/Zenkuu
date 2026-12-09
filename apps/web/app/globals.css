@@ -29,6 +29,7 @@
    celle du site.
    ───────────────────────────────────────────────────────────────────────────── */
 @import '@heroui/styles';
+@import './asset-rootdata.css';
 
 /* Tailwind 4 analyse le code source pour générer les utilitaires. Les composants
    partagés vivant hors de `apps/web`, il faut lui indiquer explicitement ce dossier. */
@@ -85,7 +86,7 @@
      L'en-tête global étant non-sticky (comme CoinGecko), les éléments collants
      (thead de MarketTable, AssetStickyBar) s'ancrent directement à top: 0. */
   --header-height: 4rem;
-  --sticky-offset: 0px;
+  --sticky-offset: 4rem;
 
   /* ───────────────────────────────────────────────────────────────────────────
      PALETTE COINGECKO — MESURÉE SUR DIX PAGES, REPRISE TELLE QUELLE.
@@ -2154,28 +2155,44 @@
      C'est aussi pourquoi les règles vivent dans une requête de média plutôt que
      d'être annulées au cas par cas.
      ─────────────────────────────────────────────────────────────────────────── */
-  /* Bascule 2 colonnes de la fiche actif strictement à 1200px (breakpoint 2lg CoinGecko) */
+  /* Bascule grille 3 colonnes CoinGecko à 1200px (2lg) et 1501px (cg-wide) */
+  .asset-rail {
+    min-width: 0;
+  }
+
+  .asset-sections {
+    display: contents;
+  }
+
+  .asset-section {
+    min-width: 0;
+  }
+
+  .cg-asset-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+
   @media (min-width: 1200px) {
-    .asset-rail {
-      float: left;
-      width: 26.5rem; /* 424px total : 407px utiles + 16px padding-right + 1px border-right */
-      margin-right: 0;
-      padding-right: 1rem;
+    .cg-asset-grid {
+      grid-template-columns: 332px minmax(0, 1fr);
+    }
+
+    .cg-asset-rail {
       border-right: 1px solid var(--color-border-subtle);
+      padding-right: 1.25rem;
     }
 
-    .asset-sections {
-      display: contents;
+    .cg-asset-center {
+      padding-left: 1.25rem;
+      min-width: 0;
     }
+  }
 
-    .asset-section {
-      display: flow-root;
-      padding-left: 1rem;
-    }
-
-    .asset-section ~ .asset-section {
-      clear: left;
-      padding-left: 0;
+  @media (min-width: 1501px) {
+    .cg-asset-grid {
+      grid-template-columns: 344px minmax(0, 1fr);
     }
   }
 
@@ -2778,73 +2795,24 @@
      dix passent, et une seule tombe — l'encre atténuée. Voir la note qui la porte,
      et l'écart inscrit dans le test.
      ══════════════════════════════════════════════════════════════════════════ */
-  --color-canvas: #0e0f11;
-  --color-surface: #18191b;
-  --color-panel: #18191b;
-  /* `--nl-gray-highlight`, que leur tableau emploie en `--ts-ag-hover-color` : c'est
-     littéralement la couleur d'une ligne survolée chez eux. */
-  --color-surface-hover: #242424;
-  --color-surface-muted: #131416;
-  /* La pastille active reste DISTINCTE du survol en sombre. Chez taostats les deux
-     rôles tombent sur deux jetons différents — le survol de ligne (#242424) et le
-     fond de champ (#2e2e2e) — et l'écart de dix points entre eux est exactement ce
-     que ce jeton demandait. Le thème clair, lui, la confond volontairement avec le
-     plan de la carte : voir la note du bloc `@theme`. */
-  --color-surface-active: #2e2e2e;
-  --color-border-subtle: #1c1d1f;
+  /* Rampe sombre Graphite neutre élevé (style TradingView / Linear) — plus douce
+     et confortable que le noir quasi absolu, 100 % conforme WCAG AA sur tous les plans. */
+  --color-canvas: #1c1e24;
+  --color-surface: #242730;
+  --color-panel: #242730;
+  --color-surface-hover: #2d313d;
+  --color-surface-muted: #20232b;
+  --color-surface-active: #363b48;
+  --color-border-subtle: #323642;
 
-  --color-ink: #ffffff;
-  /* ⚠️ CE N'EST PLUS UN ALIAS DE L'ENCRE PLEINE, et c'est un gain. Il valait
-     #dfe5ec, la même valeur que `--color-ink` — donc un niveau nommé mais inexistant.
-     taostats en a trois pour de bon : blanc plein, blanc à 60 %, blanc bleuté à 40 %.
-     Celui-ci prend le deuxième (`--nl-fg-secondary`, #fff à 60 % sur leur fond), et
-     tient 7,25:1 — très au-dessus du seuil. */
-  --color-ink-secondary: #9f9fa0;
-  /* ⚠️ CE JETON EST LE SEUL DE LA PALETTE À NE PLUS PASSER AA, ET C'EST SU.
+  --color-ink: #f3f4f6;
+  --color-ink-secondary: #c9cdd6;
+  --color-ink-muted: #a1a7b3;
 
-     C'est `--nl-fg-tertiary` : #f3f8ff à 40 %, soit #6a6c70 une fois composé sur
-     leur fond. Il tombe à 3,65:1 sur le canvas et 3,34:1 sur le plan des cartes,
-     contre 6,02:1 au pire pour le gris de Backpack qu'il remplace.
-
-     Le thème sombre passait AA INTÉGRALEMENT avant ce changement — `ECARTS['thème
-     sombre']` était vide, et il ne l'est plus. La demande est la palette de taostats
-     à l'identique ; le prix est chiffré ci-dessus et inscrit dans le test, où il ne
-     peut plus se dégrader sans faire échouer la suite.
-
-     ⚠️ LA SORTIE DE CET ÉCART N'EST PAS DANS LA PALETTE. Remonter ce gris le
-     ferait cesser d'être celui de la référence. C'est aux composants qui posent du
-     petit corps sur fond de carte de prendre `--color-ink-secondary`, qui lui passe
-     largement — c'est sa raison d'exister. */
-  --color-ink-muted: #6a6c70;
-
-  /* ⚠️ TURQUOISE TAOSTATS — rgb(0, 219, 188), relevé le 2026-09-07. Ce jeton portait
-     le vert de CoinGecko, puis un cyan pâle ; il porte désormais `--nl-fg-brand`.
-
-     ── UNE SEULE TEINTE POUR QUATRE RÔLES, ET C'EST LEUR CHOIX ────────────────
-
-     Chez eux, #00dbbc est SIMULTANÉMENT `--nl-fg-brand`, `--nl-border-brand`,
-     `--nl-fg-success` et `--nl-positive-trend`. La marque et la hausse sont la même
-     couleur — voir la réserve portée par `--color-up` plus bas, qui est la
-     conséquence à connaître et la seule de tout ce relevé qui coûte quelque chose.
-
-     Contraste sur le canvas sombre : 10,83:1. Très au-dessus du seuil AA, y compris
-     en texte de lien — c'est même la valeur la plus confortable de la palette après
-     le blanc.
-
-     `--color-brand-strong` reste ÉGAL à `--color-brand`, comme avant : taostats n'a
-     qu'un seul niveau de marque en sombre. Le jeton garde sa raison d'être dans le
-     thème CLAIR, où les deux divergent pour tenir AA. */
   --color-brand: #00dbbc;
   --color-brand-strong: #00dbbc;
-  /* `--nl-bg-brand-secondary`, #00dbbc à 12 %, composé sur le canvas. */
-  --color-brand-soft: #0c2826;
-  /* `--glow` a été retiré des deux thèmes — voir la note du bloc `@theme` clair. */
-
-  /* Leur `--nl-fg-contrast` : le fond d'application lui-même, posé sur le turquoise.
-     10,83:1 — le même ratio que l'inverse, et de très loin au-dessus du seuil. Le
-     thème sombre de taostats est ici bien plus confortable que ne l'était celui de
-     CoinGecko, qui tenait à 4,70:1. */
-  --color-on-brand: #0e0f11;
+  --color-brand-soft: #183635;
+  --color-on-brand: #0e1418;
 
   /* `--nl-fg-yellow` de taostats en sombre, rgb(250, 204, 21) — à trois points de
      l'ambre précédent (#fbbf24). L'écart est invisible à l'œil ; il est repris quand
@@ -3001,7 +2969,9 @@
      nouveau, et cette fois les trois valeurs viennent d'un seul relevé, ce qui est la
      seule façon de ne pas la reperdre : chez eux aussi, menus et cartes partagent le
      même niveau. */
-  --color-overlay: #18191b;
+  /* Harmonisé sur la rampe Graphite élevée (`--color-surface`) pour que les menus
+     flottants, popovers et modales s'accordent exactement au thème sombre du site. */
+  --color-overlay: #242730;
   /* ⚠️ L'OMBRE N'EST PLUS RENFORCÉE EN SOMBRE, ET C'EST MESURÉ. La note qui tenait
      ici raisonnait ainsi : « sur un fond aussi sombre, une ombre à 0,6 n'a pas assez
      de noir sous elle pour se voir » — donc on la poussait à 0,70 sur 60 px de flou.
@@ -4050,4 +4020,47 @@ html body[data-scroll-locked] {
     animation: none;
     stroke-dashoffset: 0;
   }
+
+  html {
+    scroll-behavior: auto;
+  }
+
+  .zk-menu-in {
+    animation: none;
+  }
+}
+
+/* ── Fluidité globale, micro-animations légères & confort tactile ──────────── */
+html {
+  scroll-behavior: smooth;
+  scrollbar-color: var(--color-border-subtle) transparent;
+}
+
+button,
+a,
+[role='button'],
+[role='tab'],
+[role='menuitem'] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+tbody tr {
+  transition: background-color 120ms ease;
+}
+
+@keyframes zk-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.zk-menu-in {
+  animation: zk-menu-in 150ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: top right;
 }

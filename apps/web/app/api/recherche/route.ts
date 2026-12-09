@@ -32,7 +32,7 @@ export async function GET(request: Request) {
   const limited = guard(request, 'recherche', 60)
   if (limited) return limited
 
-  const query = new URL(request.url).searchParams.get('q')?.trim() ?? ''
+  const query = (new URL(request.url).searchParams.get('q')?.trim() ?? '').slice(0, 80)
 
   // Une chaîne trop courte n'est pas une erreur : c'est l'état normal pendant la
   // frappe. On renvoie une réponse vide plutôt qu'un 400, et surtout SANS toucher
@@ -52,7 +52,7 @@ export async function GET(request: Request) {
     {
       // Le cache applicatif fait déjà le gros du travail côté serveur ; cet en-tête
       // évite en plus qu'un aller-retour identique reparte du navigateur.
-      headers: { 'Cache-Control': 'private, max-age=60' },
+      headers: { 'Cache-Control': 'public, max-age=60, s-maxage=120, stale-while-revalidate=300' },
     },
   )
 }

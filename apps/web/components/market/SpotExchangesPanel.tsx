@@ -19,6 +19,7 @@ import { ArrowRight } from 'lucide-react'
 
 import type { SpotExchange } from '@zenkuu/data'
 
+import { ExchangeLogo } from '@/components/asset/ExchangeLogo'
 import { Link } from '@/i18n/navigation'
 import type { ExchangeSortKey } from '@/components/market/SpotExchangesExplorer'
 import { SortableHeader, type SortState } from '@/components/ui/SortableTable'
@@ -175,17 +176,7 @@ export function SpotExchangesTable({
                       <span className="tabular w-5 shrink-0 text-xs text-ink-muted">
                         {startRank + index}
                       </span>
-                      {exchange.image ? (
-                        // eslint-disable-next-line @next/next/no-img-element -- vignettes servies par la source, hors domaines optimisés
-                        <img
-                          src={exchange.image}
-                          alt=""
-                          width={20}
-                          height={20}
-                          loading="lazy"
-                          className="shrink-0 rounded-pill"
-                        />
-                      ) : null}
+                      <ExchangeLogo name={exchange.name} src={exchange.image} size={20} />
 
                       {/*
                         ── LE NOM MÈNE À LA PLACE, ET SORT DU SITE ───────────────────

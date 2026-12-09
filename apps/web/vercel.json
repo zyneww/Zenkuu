@@ -4,10 +4,6 @@
   "regions": ["cdg1"],
   "crons": [
     {
-      "path": "/api/cron/alertes",
-      "schedule": "*/15 * * * *"
-    },
-    {
       "path": "/api/cron/actualites",
       "schedule": "0 * * * *"
     }

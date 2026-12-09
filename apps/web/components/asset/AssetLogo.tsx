@@ -108,29 +108,40 @@ export function AssetLogo({ asset, size = 24 }: AssetLogoProps) {
 
   // ── 1. Image fournie par la source ────────────────────────────────────────
   if (asset.image && !failed) {
+    const isOptimizedHost =
+      asset.image.startsWith('https://coin-images.coingecko.com/') ||
+      asset.image.startsWith('https://assets.coingecko.com/')
+
+    if (isOptimizedHost) {
+      return (
+        <Image
+          src={asset.image}
+          alt=""
+          width={size}
+          height={size}
+          className="shrink-0 rounded-pill object-cover"
+          style={{ width: size, height: size }}
+          onError={() => setFailed(true)}
+        />
+      )
+    }
+
     return (
-      <Image
-        src={asset.image}
+      // eslint-disable-next-line @next/next/no-img-element -- hôte d'image externe hors liste Next Image
+      <img
+        src={asset.image.startsWith('http://') ? `https://${asset.image.slice(7)}` : asset.image}
         alt=""
         width={size}
         height={size}
-        /* ROND. Les quatre références de ce site — OKX, CoinGecko, Token Terminal,
-           Tokenomist — dessinent toutes le logo d'un actif en pastille circulaire,
-           et c'est d'ailleurs le rayon le plus fréquent de la page d'OKX (50 %, 32
-           occurrences relevées). Le carré hérité de l'époque « angles vifs partout »
-           passait inaperçu sur les PNG CoinGecko, déjà ronds sur fond transparent,
-           mais rendait carrés le monogramme de repli et la tuile des matières
-           premières — deux formes closes que rien ne justifiait d'anguler. */
-        className="shrink-0 rounded-pill"
-        /* LES DEUX DIMENSIONS VERROUILLÉES, comme dans les branches 3, 4 et 6.
-           `width`/`height` ne sont que les dimensions INTRINSÈQUES déclarées à Next ;
-           le rendu, lui, reste soumis au conteneur. Dans une rangée flex — la moitié
-           des appelants — `align-items: stretch` étirait la hauteur sans toucher la
-           largeur, et Next avertissait sur chaque ligne des tableaux de /marches et
-           /classements : « has either width or height modified, but not the other ».
-           `shrink-0` ne couvre que l'axe principal et ne pouvait pas l'empêcher. */
+        loading="lazy"
+        decoding="async"
+        referrerPolicy="no-referrer"
+        className="shrink-0 rounded-pill object-cover"
         style={{ width: size, height: size }}
         onError={() => setFailed(true)}
+        onLoad={(event) => {
+          if (event.currentTarget.naturalWidth < 2) setFailed(true)
+        }}
       />
     )
   }

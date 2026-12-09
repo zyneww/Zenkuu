@@ -282,7 +282,7 @@ export function AssetTabs({ assetClass, id }: { assetClass: AssetClass; id: stri
       {indicator !== null ? (
         <span
           aria-hidden="true"
-          className="tab-indicator bg-brand-strong!"
+          className="tab-indicator bg-[var(--rd-accent,var(--color-brand-strong))]!"
           style={{ width: indicator.width, transform: `translateX(${indicator.left}px)` }}
         />
       ) : null}

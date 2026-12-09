@@ -40,14 +40,40 @@ export function ExchangeLogo({
   const [failed, setFailed] = useState(false)
 
   if (src && !failed) {
+    const isOptimizedHost =
+      src.startsWith('https://coin-images.coingecko.com/') ||
+      src.startsWith('https://assets.coingecko.com/')
+
+    if (isOptimizedHost) {
+      return (
+        <Image
+          src={src}
+          alt=""
+          width={size}
+          height={size}
+          className="shrink-0 rounded-pill object-cover"
+          style={{ width: size, height: size }}
+          onError={() => setFailed(true)}
+        />
+      )
+    }
+
     return (
-      <Image
-        src={src}
+      // eslint-disable-next-line @next/next/no-img-element -- logo exchange hôte variable
+      <img
+        src={src.startsWith('http://') ? `https://${src.slice(7)}` : src}
         alt=""
         width={size}
         height={size}
-        className="shrink-0 rounded-pill"
+        loading="lazy"
+        decoding="async"
+        referrerPolicy="no-referrer"
+        className="shrink-0 rounded-pill object-cover"
+        style={{ width: size, height: size }}
         onError={() => setFailed(true)}
+        onLoad={(event) => {
+          if (event.currentTarget.naturalWidth < 2) setFailed(true)
+        }}
       />
     )
   }

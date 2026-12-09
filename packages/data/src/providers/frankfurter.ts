@@ -39,7 +39,9 @@ const http = createHttpClient({
    * heure, et l'attente ne concerne donc qu'un rendu par heure. Le même délai sur la
    * source crypto, sollicitée à chaque page, serait au contraire inacceptable.
    */
-  timeoutMs: 25_000,
+  // Plafonné à 5 s pour ne jamais bloquer un rendu SSR à froid si la BCE ralentit ;
+  // le filet `getStale` de `cache.ts` sert les derniers taux connus en cas de dépassement.
+  timeoutMs: 5_000,
   // Pas de reprise après délai dépassé : elle porterait le pire cas à cinquante
   // secondes d'attente pour un visiteur, alors qu'une source qui vient d'ignorer
   // vingt-cinq secondes n'a guère de chances de répondre dans les vingt-cinq

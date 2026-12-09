@@ -17,6 +17,7 @@ import { EmptyState } from '@zenkuu/ui'
 
 import { BoardCurrency } from '@/components/market/BoardCurrency'
 import { Money } from '@/components/locale/Money'
+import { SafeAvatar } from '@/components/ui/SafeAvatar'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import { SortableHeader } from '@/components/ui/SortableTable'
 import { TablePagination } from '@/components/ui/TablePagination'
@@ -596,15 +597,12 @@ export function TopAssets({ category }: { category: MarketCategory }) {
         const id = ids[index]
 
         const image = (
-          // eslint-disable-next-line @next/next/no-img-element -- logos distants
-          <img
+          <SafeAvatar
             src={src}
-            alt=""
-            aria-hidden="true"
-            loading="lazy"
-            width={20}
-            height={20}
-            className="h-5 w-5 rounded-pill border border-surface bg-surface-muted object-contain"
+            name={id ?? category.name}
+            symbol={id ?? category.name}
+            size={20}
+            className="border-surface"
           />
         )
 

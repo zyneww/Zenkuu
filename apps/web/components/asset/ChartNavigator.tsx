@@ -205,8 +205,8 @@ export function ChartNavigator({
           className="absolute inset-0 h-full w-full"
           aria-hidden="true"
         >
-          <path d={path.area} className="fill-ink-muted/15" />
-          <path d={path.line} className="stroke-ink-muted/50" fill="none" strokeWidth={1} vectorEffect="non-scaling-stroke" />
+          <path d={path.area} className="fill-[#3b82f6]/18" />
+          <path d={path.line} className="stroke-[#3b82f6]" fill="none" strokeWidth={1.25} vectorEffect="non-scaling-stroke" />
         </svg>
 
         {/* ── LES REPÈRES DE DATE, QUAND LA BANDE PORTE TOUTE L'HISTOIRE ──────
@@ -352,8 +352,8 @@ export function ChartNavigator({
               onChange({ from: 0, to: 1 })
             }
           }}
-          className={`absolute inset-y-0 cursor-grab border-x-2 border-brand bg-brand/10 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand ${
-            dragging === 'move' ? 'cursor-grabbing bg-brand/20' : ''
+          className={`absolute inset-y-0 cursor-grab border-x-2 border-[#3b82f6]/80 bg-[#3b82f6]/12 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#3b82f6] ${
+            dragging === 'move' ? 'cursor-grabbing bg-[#3b82f6]/20' : ''
           }`}
           style={{ left: `${leftPct}%`, width: `${widthPct}%` }}
         >

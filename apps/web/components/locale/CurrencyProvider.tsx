@@ -12,6 +12,7 @@ import {
 
 import type { ExchangeRates, RateOrigin } from '@zenkuu/data'
 import { CURRENCY_CODES } from '@zenkuu/data/currencies'
+import { currencyFromAcceptLanguage } from '@/lib/accept-language'
 
 export const CURRENCY_STORAGE_KEY = 'zenkuu-currency'
 
@@ -112,8 +113,16 @@ export function CurrencyProvider({
     /* Aucun choix exprimé : la suggestion du navigateur s'applique, à condition que le
        convertisseur sache traiter cette devise. Sans ce garde-fou, un visiteur d'un
        pays dont la devise a été retirée de la table verrait des montants vides. */
-    if (suggested !== undefined && suggested !== BASE_CURRENCY && rates?.rates[suggested]) {
-      setCurrencyState(suggested)
+    const detected =
+      suggested ??
+      (typeof navigator !== 'undefined'
+        ? currencyFromAcceptLanguage(
+            navigator.languages?.length ? navigator.languages.join(',') : navigator.language,
+          )
+        : undefined)
+
+    if (detected !== undefined && detected !== BASE_CURRENCY && rates?.rates[detected]) {
+      setCurrencyState(detected)
     }
   }, [rates, suggested])
 

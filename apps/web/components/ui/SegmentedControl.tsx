@@ -161,39 +161,15 @@ export function SegmentedControl<T extends string>({
          et l'ordre de la feuille tranche, ce qui a rendu 8px à la première mesure de
          vérification. */
       className={cn(
-        'relative flex w-fit max-w-full flex-nowrap items-center rounded-card! bg-surface-muted',
+        'relative flex w-fit max-w-full flex-nowrap items-center rounded-[10px]! border border-border-subtle/80 bg-surface-muted/95',
         compact ? 'gap-0.5 p-0.5' : 'gap-0.5 p-1',
         className,
       )}
     >
-      {/*
-        L'INDICATEUR EST UN FRÈRE DES BOUTONS, PAS LEUR FOND.
-
-        Posé en `absolute` derrière eux, il peut se déplacer d'une case à l'autre sans
-        que rien ne soit remonté ni redessiné : seuls `left` et `width` changent, deux
-        propriétés que le compositeur sait animer sans repasser par la mise en page.
-
-        ⚠️ IL N'APPARAÎT QU'UNE FOIS MESURÉ. Rendu avant, il aurait une largeur nulle au
-        coin gauche du rail, ce qui se verrait le temps d'une image.
-
-        `motion-reduce:transition-none` : un lecteur qui a demandé moins de mouvement
-        obtient un saut, pas un glissement.
-      */}
-      {/* ⚠️ `shadow-sm` A ÉTÉ RETIRÉ — LE PLAN PORTE L'ÉTAT, PAS L'OMBRE.
-
-          C'est la mécanique de la référence, et elle n'emploie aucune ombre : la piste
-          est CREUSÉE (elle prend un plan sous la carte) et la pastille active REMONTE
-          au plan de la carte. Relevé le 2026-09-06 sur 899 éléments — UNE seule ombre
-          réelle sur toute la page, et pas à cet endroit.
-
-          L'ombre était là quand `--color-surface-active` valait un gris franc deux
-          crans SOUS la piste : elle rattrapait un état qui s'ASSOMBRISSAIT au lieu de
-          s'élever. Le jeton a été retourné en Phase 1 ; l'ombre n'a plus rien à
-          rattraper, et elle contredisait la règle du reste du site. */}
       {cadre ? (
         <span
           aria-hidden="true"
-          className="absolute top-1/2 -translate-y-1/2 rounded-control bg-surface-active transition-[left,width] duration-200 ease-out motion-reduce:transition-none"
+          className="absolute top-1/2 -translate-y-1/2 rounded-[7px] border border-ink/20 bg-surface-active shadow-xs transition-[left,width] duration-200 ease-out motion-reduce:transition-none"
           style={{ left: cadre.left, width: cadre.width, height: compact ? '1.5rem' : '1.75rem' }}
         />
       ) : null}
@@ -205,36 +181,8 @@ export function SegmentedControl<T extends string>({
           disabled={option.disabled}
           {...(option.title ? { title: option.title } : {})}
           {...(option.ariaLabel ? { 'aria-label': option.ariaLabel } : {})}
-          /* `relative` sans quoi le libellé passe SOUS l'indicateur — les deux sont
-             dans le même contexte d'empilement et l'absolu gagne à égalité.
-
-             `bg-transparent` en toutes lettres : `toggleVariants` peint l'état actif,
-             ce qui doublerait l'indicateur d'un second aplat immobile. */
-          /* ⚠️ GRAISSE NORMALE ET NON `font-medium` — MESURÉ SUR LA RÉFÉRENCE.
-
-             Ses cases de période sont en 13px/400, y compris l'active : ce qui la
-             distingue est l'aplat sous elle et son encre pleine, pas sa graisse.
-             Un demi-gras ajoutait un troisième signal là où deux suffisent, et
-             faisait respirer la case active d'un pixel à la sélection. */
-          /* Le `!` du rayon, ici, écarte le `data-[spacing=0]:rounded-none` de
-             `ToggleGroupItem` : ce défaut existe pour le motif « segments joints »,
-             où seules les cases extrêmes sont arrondies. Nos cases sont séparées
-             d'une gouttière, chacune est un objet, chacune porte son rayon. */
           className={cn(
-            /* ⚠️ `font-semibold` ET NON `font-normal`. Relevé le 4 septembre 2026 sur la
-               fiche Bitcoin de CoinGecko : ses pastilles de période — 24h, 7d, 1y —
-               sortent TOUTES en 12/16/600, actives comme inactives, et ses en-têtes de
-               tableau au même cran. Le `font-normal` posé ici les rendait à 400 : elles
-               se lisaient comme du texte courant tombé dans un cadre, quand une pastille
-               est un LIBELLÉ DE COMMANDE et doit peser comme tel.
-
-               ⚠️ ET LE CRAN DE DOUZE EXISTE — j'avais écrit ici qu'il manquait. C'est
-               `--v2-text-2xs` (12px, interligne 16), posé par le sous-projet A des jetons
-               relevés chez la référence, et déjà consommé par les en-têtes de tableau et
-               les cartes de statistiques. `--text-xs` vaut 13, `--text-micro` vaut 11 :
-               c'est entre les deux qu'on ne trouvait rien en regardant l'ancienne
-               échelle seule. La pastille tombe donc exactement sur la valeur relevée. */
-            'relative shrink-0 whitespace-nowrap rounded-control! bg-transparent font-semibold transition-colors duration-150 data-[state=on]:bg-transparent',
+            'relative shrink-0 whitespace-nowrap rounded-[7px]! bg-transparent font-semibold transition-colors duration-150 data-[state=on]:bg-transparent',
             compact
               ? 'h-6 px-2 text-micro'
               : 'h-7 px-2.5 text-[length:var(--v2-text-2xs)] leading-4',

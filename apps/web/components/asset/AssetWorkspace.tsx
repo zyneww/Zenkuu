@@ -497,7 +497,15 @@ export function AssetWorkspace({
    * courbe et retrouver son pas. `null` en pas signifie « aucun » — ce sont alors les
    * paliers de durée qui commandent, comportement d'origine de la fiche.
    */
-  const [view, setView] = useState<ChartView>('original')
+  // Graphique TradingView chandeliers par défaut (style RootData Photo 3) pour les
+  // classes autorisées en embed gratuit (crypto, actions, ETF, forex) ; les contrats
+  // à terme (matières premières) et indices officiels (S&P/CAC) étant restreints par
+  // TradingView hors site, ils ouvrent directement sur le graphique interactif natif.
+  const canDefaultTradingView =
+    Boolean(tradingViewSymbol) &&
+    assetClass !== 'commodity' &&
+    assetClass !== 'index'
+  const [view, setView] = useState<ChartView>(canDefaultTradingView ? 'tradingview' : 'original')
   const [intervalId, setIntervalId] = useState<BinanceInterval | null>(null)
   const [intervalCandles, setIntervalCandles] = useState<ChartCandle[] | null>(null)
 

@@ -85,6 +85,6 @@ export async function GET(request: Request) {
     { actifs: result.data, indisponible: false },
     // Le cache applicatif fait déjà le gros du travail ; cet en-tête évite qu'un
     // aller-retour vers la même page reparte du navigateur.
-    { headers: { 'Cache-Control': 'private, max-age=120' } },
+    { headers: { 'Cache-Control': 'public, max-age=60, s-maxage=120, stale-while-revalidate=300' } },
   )
 }

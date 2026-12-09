@@ -15,7 +15,7 @@ import { useMemo, useState } from 'react'
 
 import { useCurrency } from '@/components/locale/CurrencyProvider'
 import { usePhrase } from '@/components/locale/ContentProvider'
-import { currencyFlag, languageFlag } from '@/components/settings/flags'
+import { CurrencyBadge, LanguageFlagBadge } from '@/components/settings/FlagBadge'
 import { getLanguage, LANGUAGES } from '@/components/settings/languages'
 import { SegmentedRadioGroup } from '@/components/settings/SegmentedRadioGroup'
 import { useLanguageChoice } from '@/components/settings/useLanguageChoice'
@@ -199,18 +199,15 @@ export function DisplaySettings({
         icon={<Coins className="h-4 w-4" aria-hidden="true" />}
         label={t('Devise')}
         value={currency.toUpperCase()}
-        flag={currencyFlag(currency)}
+        flag={<CurrencyBadge code={currency} size={18} variant="rootdata" />}
         onClick={() => setView('currency')}
       />
 
       <Row
         icon={<Languages className="h-4 w-4" aria-hidden="true" />}
         label={t('Langue')}
-        /* Le CODE et non l'endonyme : « EN », « FR », « 中文 » n'ont pas la même
-           longueur, et une valeur qui change de largeur d'une langue à l'autre fait
-           danser la ligne. Le nom complet vit dans l'écran suivant. */
         value={language.toUpperCase()}
-        flag={languageFlag(language)}
+        flag={<LanguageFlagBadge code={language} size={18} />}
         title={currentLanguage?.label}
         onClick={() => setView('language')}
       />
@@ -340,7 +337,7 @@ function CurrencyList({
           {group.codes.map((code) => (
             <PickRow
               key={code}
-              flag={currencyFlag(code)}
+              flag={<CurrencyBadge code={code} size={20} variant="rootdata" />}
               code={code.toUpperCase()}
               name={getCurrency(code)?.fallbackName ?? ''}
               selected={code === current}
@@ -370,7 +367,7 @@ function LanguageList({
       {usable.map((entry) => (
         <PickRow
           key={entry.code}
-          flag={languageFlag(entry.code)}
+          flag={<LanguageFlagBadge code={entry.code} size={20} />}
           code={entry.code.toUpperCase()}
           name={entry.label}
           selected={entry.code === current}
@@ -394,7 +391,7 @@ function PickRow({
   selected,
   onClick,
 }: {
-  flag: string | null
+  flag: React.ReactNode
   code: string
   name: string
   selected: boolean
@@ -410,9 +407,7 @@ function PickRow({
         selected ? 'text-brand-strong' : 'text-ink'
       }`}
     >
-      {/* Largeur RÉSERVÉE même sans drapeau : les métaux précieux n'en ont pas (voir
-          `flags.ts`), et sans cette largeur leur ligne décalerait tout le texte. */}
-      <span className="w-5 shrink-0 text-center text-base leading-none" aria-hidden="true">
+      <span className="flex w-5 shrink-0 items-center justify-center" aria-hidden="true">
         {flag}
       </span>
       <span className="font-semibold">{code}</span>
@@ -436,7 +431,7 @@ function Row({
   icon: React.ReactNode
   label: string
   value: string
-  flag: string | null
+  flag: React.ReactNode
   title?: string
   onClick: () => void
 }) {
@@ -451,7 +446,7 @@ function Row({
       <span className="shrink-0 text-ink-muted">{icon}</span>
       <span className="flex-1 text-left">{label}</span>
       {flag ? (
-        <span className="text-base leading-none" aria-hidden="true">
+        <span className="flex shrink-0 items-center" aria-hidden="true">
           {flag}
         </span>
       ) : null}

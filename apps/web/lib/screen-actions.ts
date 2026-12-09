@@ -197,11 +197,19 @@ export async function storeScreen(
   if (!DB_ENABLED) return { ok: false, reason: 'db-disabled' }
   const userId = await ensureOwnerId()
 
-  const trimmed = name.trim()
+  const trimmed = name.trim().slice(0, 64)
   if (trimmed === '') return { ok: false, reason: 'invalid' }
 
+  const serialized = JSON.stringify(criteria)
+  if (serialized.length > 4096) return { ok: false, reason: 'invalid' }
+
   try {
-    const saved = await saveScreen(userId, trimmed, JSON.stringify(criteria))
+    const existing = await listScreens(userId)
+    if (existing.ok && existing.data.length >= 30 && !existing.data.some((s) => s.name === trimmed)) {
+      return { ok: false, reason: 'invalid' }
+    }
+
+    const saved = await saveScreen(userId, trimmed, serialized)
     if (!saved.ok) return { ok: false, reason: 'db-disabled' }
 
     revalidatePath('/screener')

@@ -65,19 +65,27 @@ const navigationMenuTriggerStyle = cva(
 function NavigationMenuTrigger({
   className,
   children,
+  hideChevron = false,
   ...props
-}: React.ComponentProps<typeof NavigationMenuPrimitive.Trigger>) {
+}: React.ComponentProps<typeof NavigationMenuPrimitive.Trigger> & {
+  hideChevron?: boolean
+}) {
   return (
     <NavigationMenuPrimitive.Trigger
       data-slot="navigation-menu-trigger"
       className={cn(navigationMenuTriggerStyle(), "group", className)}
       {...props}
     >
-      {children}{" "}
-      <ChevronDownIcon
-        className="relative top-[1px] ml-1 size-3 transition duration-300 group-data-[state=open]:rotate-180"
-        aria-hidden="true"
-      />
+      {children}
+      {hideChevron ? null : (
+        <>
+          {" "}
+          <ChevronDownIcon
+            className="relative top-[1px] ml-1 size-3 transition duration-300 group-data-[state=open]:rotate-180"
+            aria-hidden="true"
+          />
+        </>
+      )}
     </NavigationMenuPrimitive.Trigger>
   )
 }
@@ -203,7 +211,7 @@ function NavigationMenuViewport({
 
            Le geste retiré venait d'OKX, comme la palette sombre venait de Dropstab et
            l'ombre des panneaux flottants — dernier de la série. */
-        "origin-[var(--nav-origin-x,0px)_0] relative mt-1.5 h-[var(--radix-navigation-menu-viewport-height)] w-full overflow-hidden rounded-md border bg-popover text-popover-foreground shadow-overlay md:w-[var(--radix-navigation-menu-viewport-width)]",
+        "origin-[var(--nav-origin-x,50%)_0] relative mt-2 h-[var(--radix-navigation-menu-viewport-height)] w-full overflow-hidden rounded-xl border border-border-subtle bg-overlay text-ink shadow-overlay ring-1 ring-black/[0.04] dark:ring-white/[0.04] md:w-[var(--radix-navigation-menu-viewport-width)]",
           /* La hauteur suit `left` : c'est l'autre moitié de la déformation mesurée
              chez la référence, où `width` et `height` interpolent avec la position.
              La LARGEUR, elle, est constante ici (voir `PANEL_TOTAL_WIDTH`) — il n'y a

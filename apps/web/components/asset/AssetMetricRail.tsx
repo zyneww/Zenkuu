@@ -154,7 +154,7 @@ export async function AssetMetricRail({
                      quatre cartes rendaient une centaine de pixels, vingt lignes en
                      reprennent cent vingt. Le rail finit à peu près où il finissait,
                      avec des lignes deux fois plus aérées. */
-                  className="group flex items-baseline justify-between gap-1.5 border-b border-border-subtle py-3 last:border-0"
+                  className="group flex items-center justify-between gap-2 border-b border-border-subtle py-3 last:border-0"
                 >
                   <dt className="flex min-w-0 flex-1 items-center gap-1">
                     {/*

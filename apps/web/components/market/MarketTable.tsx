@@ -959,7 +959,7 @@ export function MarketTable({
                 label={fr.market.columns.name}
                 {...sortFor('name')}
                 align="left"
-                width="w-[156px]"
+                width="w-[170px]"
                 className="@max-[1310px]:sticky @max-[1310px]:left-0 @max-[1310px]:z-[6] @max-[1310px]:bg-canvas @max-[1310px]:shadow-[4px_0_8px_-4px_rgba(0,0,0,0.08)]"
               />
               <ColumnHeader label={fr.market.columns.price} {...sortFor('price')} width="w-[92px]" />
@@ -1202,14 +1202,16 @@ export function MarketTable({
                     <Link
                       href={href}
                       prefetch={false}
-                      className="flex w-[152px] max-w-[152px] items-center gap-2"
+                      className="flex w-[162px] max-w-[162px] items-center gap-2.5"
                     >
-                      <AssetLogo asset={asset} size={24} />
-                      <span className="min-w-0 flex-1 truncate font-semibold text-ink group-hover:text-brand">
-                        {asset.name}
-                      </span>
-                      <span className="shrink-0 text-right text-xs uppercase text-ink-muted">
-                        {asset.symbol}
+                      <AssetLogo asset={asset} size={26} />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-[13.5px] font-semibold leading-snug text-ink transition-colors group-hover:text-brand">
+                          {asset.name}
+                        </span>
+                        <span className="block truncate text-[11px] font-medium uppercase leading-tight text-ink-muted">
+                          {asset.symbol}
+                        </span>
                       </span>
                     </Link>
                   </th>

@@ -966,6 +966,7 @@ function ArticleByline({ article }: { article: NewsItem }) {
  */
 export function SourceDot({ source, url }: { source: string; url?: string }) {
   const [failed, setFailed] = useState(false)
+  const [loaded, setLoaded] = useState(false)
   const domain = url ? publisherDomain(url) : null
 
   let sum = 0
@@ -986,12 +987,20 @@ export function SourceDot({ source, url }: { source: string; url?: string }) {
           src={`https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=64`}
           alt=""
           loading="lazy"
+          decoding="async"
           referrerPolicy="no-referrer"
           onError={() => setFailed(true)}
-          /* `bg-surface` sous l'image : la plupart des favicons sont dessinées pour un
-             fond blanc et beaucoup sont transparentes. Sans plaque, la lettre teintée
-             transparaîtrait à travers et les deux repères se superposeraient. */
-          className="absolute inset-0 h-full w-full rounded-full bg-surface object-contain"
+          onLoad={(event) => {
+            // Rejette le globe générique 16×16 ou toute réponse invalide.
+            if (event.currentTarget.naturalWidth < 18) {
+              setFailed(true)
+              return
+            }
+            setLoaded(true)
+          }}
+          className={`absolute inset-0 h-full w-full rounded-full bg-surface object-contain transition-opacity duration-150 ${
+            loaded ? 'opacity-100' : 'opacity-0'
+          }`}
         />
       ) : null}
     </span>
@@ -1060,44 +1069,50 @@ export function Thumbnail({
 }: {
   url: string
   source: string
-  /** Format de la colonne latérale — un peu plus haut que large de rapport. */
   tall?: boolean
-  /**
-   * Format de l'article de tête, DEUX FOIS plus large que haut.
-   *
-   * Il ne s'agit pas d'un goût de cadrage. Le rapport 16/10 de `tall` est juste dans
-   * une colonne de 320 px, où il produit une vignette de 200 px. Appliqué à l'article
-   * de tête — qui occupe désormais toute la largeur de sa colonne, soit près de mille
-   * pixels — il donnait une image de six cents pixels de haut : le titre passait sous
-   * la ligne de flottaison, et la page s'ouvrait sur une photographie sans texte.
-   *
-   * Le rapport RELEVÉ sur la référence est 16/9 — 620 px sur 343 —, et non le 2/1 qui
-   * tenait ici : la couverture de la une y a exactement la forme de celles de la
-   * grille, en deux fois plus large. C'est aussi le rapport de la tuile de repli
-   * (`BrandTile`), qui divergeait donc silencieusement quand l'image manquait.
-   */
   wide?: boolean
 }) {
   const [failed, setFailed] = useState(false)
+  const [loaded, setLoaded] = useState(false)
 
   const shape = `block shrink-0 overflow-hidden ${
-    wide ? 'aspect-[16/9] rounded-card' : tall ? 'aspect-[16/10] rounded-card' : 'aspect-[16/9]'
+    wide
+      ? 'aspect-[16/9] rounded-card'
+      : tall
+        ? 'aspect-[16/10] rounded-card'
+        : 'aspect-[16/9] rounded-control'
   }`
 
   const safeUrl = upgradeToHttps(url)
-  if (failed || !safeUrl) return <BrandTile source={source} className={shape} />
+  if (failed || !safeUrl) return <BrandTile source={source} compact={!tall && !wide} className={shape} />
 
   return (
-    <span className={`${shape} bg-surface-muted`}>
+    <span className={`${shape} relative bg-surface-muted`}>
+      {!loaded ? (
+        <span className="absolute inset-0">
+          <BrandTile source={source} compact={!tall && !wide} className="h-full w-full" />
+        </span>
+      ) : null}
       {/* eslint-disable-next-line @next/next/no-img-element -- vignettes distantes, domaines variables */}
       <img
         src={safeUrl}
         alt=""
         aria-hidden="true"
         loading="lazy"
-        referrerPolicy="origin"
+        decoding="async"
+        referrerPolicy="no-referrer"
         onError={() => setFailed(true)}
-        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+        onLoad={(event) => {
+          // Écarte les pixels de suivi ou vignettes vides (< 24 px).
+          if (event.currentTarget.naturalWidth < 24 || event.currentTarget.naturalHeight < 24) {
+            setFailed(true)
+            return
+          }
+          setLoaded(true)
+        }}
+        className={`relative h-full w-full object-cover transition-all duration-300 group-hover:scale-[1.02] ${
+          loaded ? 'opacity-100' : 'opacity-0'
+        }`}
       />
     </span>
   )
@@ -1141,14 +1156,42 @@ const TILE_TINTS = [
   'bg-data-6/10 text-data-6',
 ]
 
-function BrandTile({ source, className }: { source: string; className: string }) {
+function BrandTile({
+  source,
+  compact = false,
+  className,
+}: {
+  source: string
+  compact?: boolean
+  className: string
+}) {
   let sum = 0
   for (let index = 0; index < source.length; index += 1) sum += source.charCodeAt(index)
   const tint = TILE_TINTS[sum % TILE_TINTS.length]
+  const initials = source
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word[0]?.toUpperCase() ?? '')
+    .join('')
 
   return (
-    <span className={`${className} ${tint} flex items-center justify-center px-3`} aria-hidden="true">
-      <span className="truncate text-sm font-semibold">{source}</span>
+    <span
+      className={`${className} ${tint} relative flex flex-col items-center justify-center gap-1 border border-border-subtle/70 px-2 text-center`}
+      aria-hidden="true"
+    >
+      {compact ? (
+        <span className="text-[11px] font-bold tracking-tight">{initials || source.slice(0, 2).toUpperCase()}</span>
+      ) : (
+        <>
+          <span className="inline-flex size-9 items-center justify-center rounded-lg border border-current/20 bg-surface/80 text-xs font-extrabold tracking-tight shadow-xs">
+            {initials || source.slice(0, 2).toUpperCase()}
+          </span>
+          <span className="max-w-full truncate text-xs font-semibold tracking-tight opacity-90">
+            {source}
+          </span>
+        </>
+      )}
     </span>
   )
 }

@@ -143,60 +143,57 @@ export const SOCIAL_LINKS: SocialLink[] = [
  */
 export const FOOTER_COLUMNS: FooterColumn[] = [
   {
-    label: 'Produit',
+    label: 'Marchés',
     links: [
-      /* Les six classes d'actifs d'abord — c'est ce que l'on vient chercher. */
       { label: 'Cryptomonnaies', href: '/crypto' },
       { label: 'Actions', href: '/actions' },
       { label: 'ETF', href: '/etf' },
       { label: 'Indices', href: '/indices' },
       { label: 'Devises', href: '/devises' },
       { label: 'Matières premières', href: '/matieres-premieres' },
-      /* Puis les annuaires qui les découpent. */
+    ],
+  },
+  {
+    label: 'Explorer & Places',
+    links: [
       { label: 'Catégories & secteurs', href: '/categories' },
       { label: 'Nouvelles cotations', href: '/nouvelles-cotations' },
       { label: 'Places de cotation', href: '/places' },
       { label: 'Places de dérivés', href: '/perpetuels' },
-      /* Puis les outils, qui prennent ces listes en entrée. */
-      { label: 'Recherche filtrée', href: '/screener' },
-      { label: 'Comparateur', href: '/comparateur' },
-      { label: 'Convertisseur', href: '/convertisseur' },
-      { label: 'Widget bandeau', href: '/embed/ticker' },
-      /* Puis les lectures d'ensemble, qui les surplombent. */
-      { label: 'Graphiques globaux', href: '/graphiques' },
-      { label: 'Carte thermique', href: '/heatmap' },
-      { label: 'Indice de sentiment', href: '/sentiment' },
-      { label: 'Macroéconomie', href: '/macro' },
       { label: 'Tous les palmarès', href: '/classements' },
-    ],
-  },
-  {
-    label: 'Société',
-    links: [
-      { label: 'À propos', href: '/a-propos' },
-      { label: 'Pourquoi Zenkuu', href: '/pourquoi-zenkuu' },
-      { label: 'Nouveautés', href: '/nouveautes' },
-      /* Les trois pages pédagogiques tiennent ici plutôt que dans « Produit » : elles
-         expliquent le site, elles n'en sont pas une fonctionnalité. */
-      { label: 'Bien démarrer', href: '/bien-demarrer' },
-      { label: 'Glossaire', href: '/glossaire' },
       { label: 'Actualités', href: '/actualites' },
     ],
   },
   {
-    /* La colonne CITE `SOCIAL_LINKS` au lieu de recopier l'adresse : le compte est
-       aussi affiché ailleurs, et deux copies d'une même URL finissent toujours par
-       diverger. Le tableau vide fait disparaître la colonne — cf. `Footer.tsx`. */
-    label: 'Social',
-    links: SOCIAL_LINKS,
-  },
-  {
-    label: 'Contact',
+    label: 'Outils & Analyses',
     links: [
-      { label: 'Centre d’aide', href: '/aide' },
-      { label: 'À propos', href: '/a-propos' },
+      { label: 'Recherche filtrée', href: '/screener' },
+      { label: 'Comparateur', href: '/comparateur' },
+      { label: 'Convertisseur', href: '/convertisseur' },
+      { label: 'Graphiques globaux', href: '/graphiques' },
+      { label: 'Carte thermique', href: '/heatmap' },
+      { label: 'Indice de sentiment', href: '/sentiment' },
+      { label: 'Macroéconomie', href: '/macro' },
     ],
   },
+  {
+    label: 'Ressources',
+    links: [
+      { label: 'À propos', href: '/a-propos' },
+      { label: 'Pourquoi Zenkuu', href: '/pourquoi-zenkuu' },
+      { label: 'Nouveautés', href: '/nouveautes' },
+      { label: 'Bien démarrer', href: '/bien-demarrer' },
+      { label: 'Glossaire', href: '/glossaire' },
+      { label: 'Centre d’aide', href: '/aide' },
+    ],
+  },
+]
+
+export const UTILITY_LINKS: FooterLink[] = [
+  { label: 'Centre d’aide', href: '/aide' },
+  { label: 'À propos', href: '/a-propos' },
+  { label: 'Widget bandeau', href: '/embed/ticker' },
+  { label: 'Glossaire', href: '/glossaire' },
 ]
 
 /**

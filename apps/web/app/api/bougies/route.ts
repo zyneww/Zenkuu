@@ -46,7 +46,7 @@ export async function GET(request: Request) {
   const days = Number(params.get('jours'))
   const currency = params.get('devise')?.trim().toLowerCase() || 'eur'
 
-  if (!id || !assetClass || !ASSET_CLASSES.includes(assetClass)) {
+  if (!id || id.length > 80 || !assetClass || !ASSET_CLASSES.includes(assetClass)) {
     return NextResponse.json({ erreur: 'Paramètres invalides' }, { status: 400 })
   }
 
@@ -69,6 +69,6 @@ export async function GET(request: Request) {
 
   return NextResponse.json(
     { ok: true, ...ohlc.data, source: ohlc.source },
-    { headers: { 'Cache-Control': 'private, max-age=120' } },
+    { headers: { 'Cache-Control': 'public, max-age=60, s-maxage=120, stale-while-revalidate=300' } },
   )
 }

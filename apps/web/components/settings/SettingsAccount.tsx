@@ -1,8 +1,11 @@
 'use client'
 
 import { Loader2, Mail, ShieldCheck, Trash2, UserRound } from 'lucide-react'
-import { Field } from '@/components/ui/field'
-import { Label } from '@/components/ui/label'
+import { useState } from 'react'
+
+import { AuthDialog } from '@/components/account/AuthDialog'
+import { usePhrase } from '@/components/locale/ContentProvider'
+import { PasswordCard } from '@/components/settings/PasswordCard'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -14,106 +17,72 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog'
-import { Skeleton } from '@/components/ui/skeleton'
-import { useEffect, useState, useTransition } from 'react'
-
-import { LoginOverlay } from '@/components/account/LoginOverlay'
-import { PasswordCard } from '@/components/settings/PasswordCard'
 import { Button } from '@/components/ui/button'
+import { Field } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import {
-  deleteCurrentAccount,
-  signOut,
-  signOutEverywhere,
-  updateHandle,
-} from '@/lib/auth-actions'
-import { readIdentityCookie } from '@/lib/identity-cookie'
-import { usePhrase } from '@/components/locale/ContentProvider'
+import { Label } from '@/components/ui/label'
+import { Skeleton } from '@/components/ui/skeleton'
+import { authClient, useSession } from '@/lib/auth-client'
 
 /**
- * Rubrique « Compte » des paramètres.
- *
- * ── CE QU'ELLE MONTRE, ET CE QU'ELLE NE MONTRE PLUS ───────────────────────────
- *
- * Elle affichait un résumé du profil tenu par un fournisseur d'identité tiers, et
- * renvoyait à SES écrans pour tout le reste — mot de passe, connexions sociales,
- * appareils. Ces écrans n'existent plus, et la plupart n'ont plus d'objet : la
- * connexion se fait par code à usage unique, il n'y a donc ni mot de passe à changer
- * ni fournisseur tiers à révoquer.
- *
- * Il reste quatre gestes, et ils sont tous ici : renommer, se déconnecter, fermer
- * toutes les sessions, supprimer le compte.
- *
- * ── POURQUOI ELLE DOUBLE LE MENU DE L'EN-TÊTE ─────────────────────────────────
- *
- * Le menu de compte porte les mêmes actions, et c'est assumé. Un menu déroulant est
- * fait pour le geste RAPIDE — on l'ouvre en connaissant déjà ce qu'on y cherche. Une
- * page de paramètres est faite pour la LECTURE : elle nomme chaque option, explique
- * ce qu'elle fait, et se trouve par la navigation plutôt que par mémoire. Les deux
- * appellent les mêmes actions serveur, il n'y a donc qu'une seule vérité.
+ * Rubrique « Compte » des paramètres — branchée sur Better Auth (`useSession`).
  */
 export function SettingsAccount() {
   const t = usePhrase()
-  const [identity, setIdentity] = useState<{ handle: string; email: string } | null | undefined>(
-    undefined,
-  )
-  const [loginOpen, setLoginOpen] = useState(false)
+  const { data: sessionData, isPending } = useSession()
+  const [authOpen, setAuthOpen] = useState<'signin' | 'signup' | null>(null)
 
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setIdentity(readIdentityCookie())
-  }, [])
-
-  if (identity === undefined) {
-    /* Place réservée le temps de lire le cookie — voir `AccountControl`, qui applique
-       la même règle pour la même raison : le HTML initial est mis en cache et partagé
-       par tous les visiteurs, il ne peut donc pas connaître la session. */
+  if (isPending) {
     return <Skeleton className="h-40 rounded-card bg-surface-muted" aria-hidden="true" />
   }
 
-  if (!identity) {
+  const user = sessionData?.user
+  if (!user) {
     return (
       <section className="space-y-4">
         <Heading
           title={t('Compte')}
-          description={t('Vous n’êtes pas connecté. Ce n’est pas un obstacle : la liste de suivi et les écrans enregistrés fonctionnent sans compte, rangés dans ce navigateur.')}
+          description={t(
+            'Vous n’êtes pas connecté. Ce n’est pas un obstacle : la liste de suivi et les écrans enregistrés fonctionnent sans compte, rangés dans ce navigateur.',
+          )}
         />
 
         <div className="rounded-card border border-border-subtle bg-surface p-4">
           <p className="text-sm leading-relaxed text-ink-muted">
-            Un compte apporte une seule chose, et il faut le dire clairement : la{' '}
-            <strong className="font-medium text-ink">{t('portabilité')}</strong>. La même liste sur le
-            téléphone et sur l’ordinateur, et la survie à un nettoyage du navigateur. Aucune
-            fonction supplémentaire n’en dépend.
+            {t('Un compte synchronise vos listes de suivi et vos écrans enregistrés entre tous vos appareils.')}
           </p>
 
-          {/* Les sept boutons de cette page sont désormais le `Button` de shadcn/ui.
-              Ils portaient sept chaînes de classes voisines mais jamais identiques —
-              trois hauteurs, deux traitements du `disabled`, et un `hover` qui avait
-              divergé sur deux d'entre eux. La variante nomme maintenant l'intention :
-              `default` pour l'action de la carte, `outline` pour les gestes neutres,
-              `destructive` pour ce qui efface. */}
-          <Button className="mt-4" onClick={() => setLoginOpen(true)}>
-            <UserRound />
-            Se connecter
-          </Button>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Button onClick={() => setAuthOpen('signin')}>
+              <UserRound />
+              {t('Se connecter')}
+            </Button>
+            <Button variant="outline" onClick={() => setAuthOpen('signup')}>
+              {t('Créer un compte')}
+            </Button>
+          </div>
         </div>
 
-        <LoginOverlay open={loginOpen} onClose={() => setLoginOpen(false)} />
+        <AuthDialog
+          open={authOpen !== null}
+          mode={authOpen ?? 'signin'}
+          onClose={() => setAuthOpen(null)}
+          socialProviders={[]}
+        />
       </section>
     )
   }
+
+  const handle = user.name || user.email.split('@')[0] || 'zenkuu'
 
   return (
     <section className="space-y-4">
       <Heading
         title={t('Compte')}
-        description={t('Ce que ZENKUU sait de vous tient en deux lignes : une adresse et un pseudonyme. Il n’y a ni profil, ni identité vérifiée.')}
+        description={t('Gérez votre profil, votre mot de passe et vos sessions actives.')}
       />
 
-      <HandleCard handle={identity.handle} email={identity.email} />
-      {/* Le mot de passe suit l'identité et précède les sessions : c'est ce qui
-          PROTÈGE le compte, là où les sessions disent seulement où il est ouvert. */}
+      <HandleCard handle={handle} email={user.email} />
       <PasswordCard />
       <SessionsCard />
       <DangerCard />
@@ -130,30 +99,29 @@ function Heading({ title, description }: { title: string; description: string })
   )
 }
 
-/**
- * Pseudonyme et adresse.
- *
- * L'ADRESSE N'EST PAS MODIFIABLE, et l'encadré le dit plutôt que de griser un champ :
- * elle EST l'identifiant du compte, la changer reviendrait à en changer. Pour passer
- * à une autre adresse, on se connecte avec — ce qui crée un second compte, et c'est
- * la description honnête de ce qui se passe.
- */
 function HandleCard({ handle, email }: { handle: string; email: string }) {
   const t = usePhrase()
   const [draft, setDraft] = useState(handle)
   const [saved, setSaved] = useState(false)
-  const [pending, startTransition] = useTransition()
+  const [pending, setPending] = useState(false)
 
-  /* Le bouton reste inerte tant que rien n'a changé : réenregistrer un pseudonyme
-     identique consomme un aller-retour serveur pour afficher « Enregistré » sur une
-     valeur qui ne l'a jamais cessé. */
   const dirty = draft.trim() !== handle && draft.trim() !== ''
+
+  async function save() {
+    setPending(true)
+    try {
+      const res = await authClient.updateUser({ name: draft.trim() })
+      if (!res.error) setSaved(true)
+    } finally {
+      setPending(false)
+    }
+  }
 
   return (
     <div className="space-y-4 rounded-card border border-border-subtle bg-surface p-4">
       <Field>
         <Label htmlFor="pseudonyme" className="text-xs font-medium text-ink">
-          {t('Pseudonyme')}
+          {t('Nom ou pseudonyme')}
         </Label>
         <div className="flex gap-2">
           <Input
@@ -161,7 +129,7 @@ function HandleCard({ handle, email }: { handle: string; email: string }) {
             size="sm"
             type="text"
             value={draft}
-            maxLength={32}
+            maxLength={40}
             onChange={(event) => {
               setDraft(event.target.value)
               setSaved(false)
@@ -169,43 +137,26 @@ function HandleCard({ handle, email }: { handle: string; email: string }) {
             aria-label={t('Pseudonyme')}
             className="w-full max-w-xs"
           />
-          {/* La roue s'AJOUTE au libellé au lieu de le remplacer, et `shrink-0` fige
-              la largeur : un bouton qui perd son mot pendant l'attente ne dit plus ce
-              qu'on vient de lui demander, et il rétrécirait en décalant le champ
-              voisin. `disabled` empêche le second envoi, ce que l'ancien
-              `disabled:opacity-60` écrit à la main ne faisait pas. */}
-          <Button
-            className="shrink-0"
-            disabled={pending || !dirty}
-            onClick={() =>
-              startTransition(async () => {
-                const result = await updateHandle(draft.trim())
-                if (result.ok) setSaved(true)
-              })
-            }
-          >
+          <Button className="shrink-0" disabled={pending || !dirty} onClick={() => void save()}>
             {pending ? <Loader2 className="animate-spin" /> : null}
-            Enregistrer
+            {t('Enregistrer')}
           </Button>
         </div>
         <span className="mt-1.5 block text-micro text-ink-muted">
           {saved
-            ? 'Enregistré. L’initiale de l’en-tête suit.'
-            : 'Sert à l’affichage et à l’initiale de l’avatar. Il n’est ni unique ni public.'}
+            ? t('Enregistré. Votre avatar d’en-tête est mis à jour.')
+            : t('Sert à l’affichage et à l’initiale de l’avatar.')}
         </span>
       </Field>
 
       <div>
-        {/* Un `<span>` et NON un `Label` : l'adresse n'est pas un champ, c'est du
-            texte en lecture seule. Une étiquette qui n'étiquette aucun contrôle est
-            annoncée comme telle par une synthèse vocale, qui cherche alors le champ
-            associé et n'en trouve pas — c'est pire que pas d'étiquette du tout. */}
-        <span className="mb-1.5 block text-xs font-medium text-ink">{t('Adresse électronique')}</span>
+        <span className="mb-1.5 block text-xs font-medium text-ink">
+          {t('Adresse électronique')}
+        </span>
         <p className="flex items-center gap-2 text-sm text-ink">
           <Mail className="h-3.5 w-3.5 shrink-0 text-ink-muted" aria-hidden="true" />
           {email}
         </p>
-        <p className="mt-1.5 text-micro leading-relaxed text-ink-muted">{t('Elle identifie le compte et ne se modifie donc pas. Se connecter avec une autre adresse ouvre un autre compte, avec sa propre liste.')}</p>
       </div>
     </div>
   )
@@ -213,29 +164,32 @@ function HandleCard({ handle, email }: { handle: string; email: string }) {
 
 function SessionsCard() {
   const t = usePhrase()
-  const [pendingOne, startOne] = useTransition()
-  const [pendingAll, startAll] = useTransition()
+  const [pendingOne, setPendingOne] = useState(false)
+  const [pendingAll, setPendingAll] = useState(false)
 
   return (
     <div className="space-y-3 rounded-card border border-border-subtle bg-surface p-4">
       <div className="space-y-1">
         <h3 className="flex items-center gap-2 text-sm font-medium text-ink">
           <ShieldCheck className="h-4 w-4 text-ink-muted" aria-hidden="true" />
-          Sessions
+          {t('Sessions')}
         </h3>
-        <p className="text-xs leading-relaxed text-ink-muted">{t('Une session dure soixante jours. « Tout fermer » révoque celles de tous vos appareils, y compris celui-ci — le geste à faire après avoir utilisé un poste partagé.')}</p>
+        <p className="text-xs leading-relaxed text-ink-muted">
+          {t(
+            'Une session dure soixante jours. « Tout fermer » révoque celles de tous vos appareils, y compris celui-ci.',
+          )}
+        </p>
       </div>
 
       <div className="flex flex-wrap gap-2">
         <Button
           variant="outline"
           disabled={pendingOne}
-          onClick={() =>
-            startOne(async () => {
-              await signOut()
-              window.location.reload()
-            })
-          }
+          onClick={async () => {
+            setPendingOne(true)
+            await authClient.signOut()
+            window.location.reload()
+          }}
         >
           {t('Se déconnecter')}
         </Button>
@@ -243,12 +197,12 @@ function SessionsCard() {
         <Button
           variant="outline"
           disabled={pendingAll}
-          onClick={() =>
-            startAll(async () => {
-              await signOutEverywhere()
-              window.location.reload()
-            })
-          }
+          onClick={async () => {
+            setPendingAll(true)
+            await authClient.revokeSessions()
+            await authClient.signOut()
+            window.location.reload()
+          }}
         >
           {t('Tout fermer')}
         </Button>
@@ -257,54 +211,26 @@ function SessionsCard() {
   )
 }
 
-/**
- * Suppression — deux clics, et le second nomme ce qui disparaît.
- *
- * Pas de `confirm()` natif : il bloque le fil d'exécution, ne se met pas au thème du
- * site, et surtout n'énumère pas ce qui va être effacé. Le second bouton, lui, arrive
- * après une phrase qui le fait.
- */
 function DangerCard() {
   const t = usePhrase()
-  const [pending, startTransition] = useTransition()
+  const [pending, setPending] = useState(false)
 
   return (
     <div className="space-y-3 rounded-card border border-down/40 bg-surface p-4">
       <div className="space-y-1">
         <h3 className="flex items-center gap-2 text-sm font-medium text-ink">
-          <Trash2 className="h-4 w-4 text-down" aria-hidden="true" />{t('Supprimer le compte')}</h3>
-        <p className="text-xs leading-relaxed text-ink-muted">{t('Efface le compte, la liste de suivi et les écrans enregistrés. Immédiat et sans période de grâce : conserver trente jours des données que personne ne réclame serait moins protecteur, pas plus.')}</p>
+          <Trash2 className="h-4 w-4 text-down" aria-hidden="true" />
+          {t('Supprimer le compte')}
+        </h3>
+        <p className="text-xs leading-relaxed text-ink-muted">
+          {t(
+            'Efface immédiatement le compte, toutes ses sessions, sa liste de suivi et ses écrans enregistrés.',
+          )}
+        </p>
       </div>
 
-      {/*
-        ── LE SECOND CLIC PASSE DANS UN `AlertDialog` ─────────────────────────
-
-        Le geste restait un « deux clics », et il le reste. Ce qui change est CE QUI
-        SÉPARE les deux : la paire de boutons apparaissait EN PLACE, sous la carte,
-        et pouvait donc être ratée — on cliquait « Supprimer mon compte », la page ne
-        bougeait pas visiblement, et un second clic au même endroit tombait sur
-        « Confirmer ».
-
-        `AlertDialog` est le composant fait pour ce cas précis, et il diffère de
-        `Dialog` sur trois points qui comptent tous ici :
-
-          · IL NE SE FERME PAS AU CLIC EXTÉRIEUR ni à un `Échap` distrait. Une
-            destruction irréversible ne doit pas se refermer par accident — mais elle
-            ne doit pas non plus s'exécuter par accident, et c'est le sens de ce
-            verrouillage : on sort par « Annuler », explicitement.
-          · IL PREND LE FOCUS SUR L'ANNULATION, pas sur l'action. Le geste réflexe —
-            Entrée sur une fenêtre qui vient de s'ouvrir — annule au lieu de détruire.
-          · IL S'ANNONCE `role="alertdialog"`, ce qui fait lire titre ET description
-            d'un bloc par une synthèse vocale, là où un `dialog` ordinaire ne garantit
-            que le titre.
-
-        L'état `armed` disparaît avec lui : c'est Radix qui tient l'ouverture.
-      */}
       <AlertDialog>
         <AlertDialogTrigger asChild>
-          {/* Bordé et rouge, pas plein. L'aplat est réservé au bouton qui EXÉCUTE,
-              dans la fenêtre : c'est la seule différence visuelle entre « j'ouvre la
-              confirmation » et « je supprime », et elle doit se voir. */}
           <Button variant="outline" data-destructive>
             {t('Supprimer mon compte')}
           </Button>
@@ -313,39 +239,28 @@ function DangerCard() {
         <AlertDialogContent className="border-border-subtle bg-overlay">
           <AlertDialogHeader>
             <AlertDialogTitle>{t('Supprimer définitivement ce compte ?')}</AlertDialogTitle>
-            <AlertDialogDescription className="leading-relaxed">{t('Le compte, la liste de suivi et les écrans enregistrés seront effacés immédiatement. Cette action est irréversible.')}</AlertDialogDescription>
+            <AlertDialogDescription className="leading-relaxed">
+              {t(
+                'Le compte, la liste de suivi et les écrans enregistrés seront effacés immédiatement. Cette action est irréversible.',
+              )}
+            </AlertDialogDescription>
           </AlertDialogHeader>
 
           <AlertDialogFooter>
             <AlertDialogCancel disabled={pending}>{t('Annuler')}</AlertDialogCancel>
-            {/*
-              `asChild` sur l'action : `AlertDialogAction` ferme la fenêtre de
-              lui-même au clic, et son bouton par défaut n'a ni la variante
-              destructrice ni l'état d'attente. On lui prête donc le nôtre.
-
-              ⚠️ `onClick` et non `onSelect` : Radix ferme APRÈS avoir laissé passer
-              l'événement, et la navigation dure ci-dessous emporte de toute façon la
-              page — l'ordre des deux n'a pas d'incidence observable.
-            */}
             <AlertDialogAction asChild>
               <Button
                 variant="destructive"
                 disabled={pending}
-                onClick={() =>
-                  startTransition(async () => {
-                    await deleteCurrentAccount()
-                    /* Navigation DURE et non `router.push` : le compte vient d'être
-                       effacé, ses deux cookies avec lui, et plusieurs arbres rendus
-                       côté serveur portent encore son état. Un rechargement complet
-                       est la seule façon de garantir qu'il n'en subsiste rien à
-                       l'écran. */
-                    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-                    window.location.href = '/'
-                  })
-                }
+                onClick={async () => {
+                  setPending(true)
+                  await authClient.deleteUser()
+                  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+                  window.location.href = '/'
+                }}
               >
                 {pending ? <Loader2 className="animate-spin" /> : null}
-                Confirmer la suppression
+                {t('Confirmer la suppression')}
               </Button>
             </AlertDialogAction>
           </AlertDialogFooter>

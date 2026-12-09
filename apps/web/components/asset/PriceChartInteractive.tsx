@@ -589,14 +589,39 @@ export function PriceChartInteractive({
    * ⚠️ EN MODE INDEXÉ, LA COMPARAISON RESTE JUSTE : `rows` porte alors les valeurs
    * ramenées à 100, et le rapport entre la première et la dernière est le même.
    */
-  const trendColor = useMemo(() => {
-    const first = rows[0]?.price
-    const last = rows[rows.length - 1]?.price
-    /* Repli sur l'azur quand la série est vide ou d'un seul point : une tendance ne se
-       lit pas sur un point, et peindre en rouge par défaut alarmerait sans motif. */
-    if (first === undefined || last === undefined) return 'var(--color-brand-strong)'
-    return last < first ? 'var(--color-down)' : 'var(--color-brand-strong)'
-  }, [rows])
+  // Bleu DropsTab constant (#3b82f6) pour la courbe originale, son dégradé,
+  // la ligne pointillée du cours actuel et la pastille sur l'axe droit.
+  const trendColor = '#3b82f6'
+
+  // Repères « Haut / Bas » façon DropsTab positionnés au-dessus des extrêmes de la fenêtre.
+  const periodExtremes = useMemo(() => {
+    if (indexed || rows.length < 2) return null
+    let maxIdx = 0
+    let minIdx = 0
+    let maxVal = -Infinity
+    let minVal = Infinity
+    for (let i = 0; i < rows.length; i++) {
+      const val = rows[i]?.price
+      if (typeof val !== 'number' || !Number.isFinite(val)) continue
+      if (val > maxVal) {
+        maxVal = val
+        maxIdx = i
+      }
+      if (val < minVal) {
+        minVal = val
+        minIdx = i
+      }
+    }
+    if (!Number.isFinite(maxVal) || !Number.isFinite(minVal) || maxVal === minVal) return null
+    const denom = Math.max(1, rows.length - 1)
+    const clampPct = (idx: number) => Math.min(82, Math.max(8, (idx / denom) * 90))
+    return {
+      maxVal,
+      minVal,
+      maxPct: clampPct(maxIdx),
+      minPct: clampPct(minIdx),
+    }
+  }, [indexed, rows])
 
   /**
    * Formateur de l'ÉCHELLE — et il porte désormais l'UNITÉ.
@@ -1121,11 +1146,30 @@ export function PriceChartInteractive({
           s'interromprait dans un rectangle de cent pixels au moment précis où l'on
           inspecte les dernières valeurs.
         */}
+        {periodExtremes ? (
+          <>
+            <span
+              aria-hidden="true"
+              className="tabular pointer-events-none absolute top-1.5 z-10 -translate-x-1/2 select-none whitespace-nowrap rounded px-1.5 py-0.5 text-[11px] font-medium text-ink-muted"
+              style={{ left: `${periodExtremes.maxPct}%` }}
+            >
+              {t('Haut')} : {formatAxis(periodExtremes.maxVal)}
+            </span>
+            <span
+              aria-hidden="true"
+              className="tabular pointer-events-none absolute z-10 -translate-x-1/2 select-none whitespace-nowrap rounded px-1.5 py-0.5 text-[11px] font-medium text-ink-muted"
+              style={{
+                left: `${periodExtremes.minPct}%`,
+                bottom: showVolume ? '24%' : '2rem',
+              }}
+            >
+              {t('Bas')} : {formatAxis(periodExtremes.minVal)}
+            </span>
+          </>
+        ) : null}
+
         <span
           aria-hidden="true"
-          /* La marque se pose DANS l'aire de tracé des prix : `right-20` la garde à
-             gauche de l'échelle, et le bord bas la remonte au-dessus de l'histogramme
-             de volume quand il est là — sinon elle se lirait par-dessus les barres. */
           className="pointer-events-none absolute right-20 flex select-none items-center gap-1 text-ink-muted opacity-40"
           style={{ bottom: showVolume ? '26%' : '2rem' }}
         >

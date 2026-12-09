@@ -2,6 +2,7 @@ import { getCryptoOverview, getNewListings, type MarketAsset, type NewListing } 
 import { ChangeBadge } from '@/components/locale/ChangeBadge'
 
 import { AssetLogo } from '@/components/asset/AssetLogo'
+import { SafeAvatar } from '@/components/ui/SafeAvatar'
 import { Reveal } from '@/components/motion/Reveal'
 import { ROWS } from '@/components/home/overview-rows'
 import { Money } from '@/components/locale/Money'
@@ -301,12 +302,7 @@ async function ListingRow({
         bascule vers le repli quand la vignette rend un 404. Le repli ne joue donc que
         sur l'absence d'adresse, ce que le type documente comme rare.
       */}
-      {source ? (
-        // eslint-disable-next-line @next/next/no-img-element -- vignette 20px hors domaines optimisés
-        <img src={source} alt="" width={20} height={20} className="shrink-0 rounded-pill" loading="lazy" />
-      ) : (
-        <span className="size-5 shrink-0 rounded-pill bg-brand-soft" aria-hidden="true" />
-      )}
+      <SafeAvatar src={source} name={listing.name} symbol={listing.symbol} size={20} />
       <span className="min-w-0 flex-1 truncate font-medium uppercase text-ink group-hover:text-brand">
         {listing.symbol}
       </span>

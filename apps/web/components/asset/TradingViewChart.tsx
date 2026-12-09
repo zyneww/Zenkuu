@@ -126,16 +126,18 @@ export function TradingViewChart({
       interval: '60',
       timezone: 'Europe/Paris',
       theme: sombre ? 'dark' : 'light',
+      backgroundColor: sombre ? '#1C1E24' : '#FFFFFF',
+      gridColor: sombre ? 'rgba(255, 255, 255, 0.05)' : 'rgba(15, 23, 42, 0.06)',
       style: '1',
       locale: 'fr',
       autosize: true,
-      // La barre d'outils latérale de TradingView est CONSERVÉE : le cadre fait
-      // désormais la hauteur du graphique maison (voir plus bas), ce qui lui laisse la
-      // place de tenir ses outils de dessin sans écraser le tracé.
-      hide_side_toolbar: false,
+      // Barre latérale masquée par défaut comme sur RootData (Photo 3) : laisse
+      // toute la largeur utile aux chandeliers et au volume dans la colonne centrale.
+      hide_side_toolbar: true,
       allow_symbol_change: false,
       details: false,
       withdateranges: true,
+      hide_volume: false,
     })
 
     container.appendChild(script)
@@ -175,14 +177,8 @@ export function TradingViewChart({
       ⚠️ NE PAS REMETTRE UNE VALEUR EN DUR : les deux moteurs doivent lire le même
       nombre, sinon le saut revient.
     */
-    <div className="overflow-hidden rounded-card border border-border-subtle">
-      <div ref={containerRef} className="h-[284px] w-full md:h-[569px]" />
-      {/* ⚠️ CETTE LIGNE DISAIT « SUR LA PAIRE BINANCE », ET C'EST DEVENU FAUX.
-          Elle datait du symbole construit en dur ; la traduction choisit désormais la
-          place la plus active parmi celles que TradingView cote, et ce n'est Binance
-          que pour une partie des actifs — sur Hyperliquid, c'est Bybit. On nomme donc
-          le symbole EFFECTIVEMENT tracé, qui porte sa place en préfixe : c'est la
-          seule formulation qui ne puisse pas mentir (§5). */}
+    <div className="overflow-hidden rounded-card border border-border-subtle bg-surface">
+      <div ref={containerRef} className="h-[320px] w-full md:h-[520px]" />
       <p className="border-t border-border-subtle px-3 py-2 text-xs text-ink-muted">
         {t('Graphique fourni par TradingView, sur {symbole}.').replace('{symbole}', symbol)}
       </p>

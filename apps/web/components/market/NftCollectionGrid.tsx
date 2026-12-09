@@ -1,6 +1,7 @@
 import { getPhrase } from '@/lib/content'
 import type { NftCollection } from '@zenkuu/data'
 import { ChangeBadge } from '@/components/locale/ChangeBadge'
+import { SafeAvatar } from '@/components/ui/SafeAvatar'
 import { getFormatters } from '@/lib/formatters'
 
 /**
@@ -34,22 +35,13 @@ export async function NftCollectionGrid({ collections }: { collections: NftColle
           className="flex flex-col gap-3 rounded-card border border-border-subtle bg-surface p-4"
         >
           <div className="flex items-center gap-3">
-            {collection.image ? (
-              // eslint-disable-next-line @next/next/no-img-element -- vignettes 32px hors domaines optimisés
-              <img
-                src={collection.image}
-                alt=""
-                width={32}
-                height={32}
-                className="shrink-0 rounded-control"
-                loading="lazy"
-              />
-            ) : (
-              <span
-                className="h-8 w-8 shrink-0 rounded-control bg-surface-muted"
-                aria-hidden="true"
-              />
-            )}
+            <SafeAvatar
+              src={collection.image}
+              name={collection.name}
+              symbol={collection.symbol}
+              size={32}
+              rounded="md"
+            />
 
             <span className="min-w-0">
               <span className="block truncate text-sm font-semibold text-ink">

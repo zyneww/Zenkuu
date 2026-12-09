@@ -77,22 +77,9 @@ Sentry.init({
    * erreur survient — on obtient donc les secondes qui PRÉCÈDENT la panne, ce que ni
    * une trace ni une pile d'appels ne donnent.
    */
-  replaysSessionSampleRate: 0,
-  replaysOnErrorSampleRate: 1,
-
+  // Replay retiré du bundle initial (~50 Ko économisés sur chaque chargement de page).
   integrations: [
-    Sentry.replayIntegration({
-      /* Les trois masquages sont posés EXPLICITEMENT alors que deux sont déjà les
-         défauts du SDK. Un réglage de confidentialité qui dépend d'un défaut non
-         écrit est un réglage qu'une mise à jour peut retourner en silence — et ici,
-         le retournement se paierait en données personnelles expédiées à un tiers. */
-      maskAllText: true,
-      maskAllInputs: true,
-      blockAllMedia: true,
-    }),
-
     Sentry.browserProfilingIntegration(),
-
     Sentry.consoleLoggingIntegration({ levels: ['warn', 'error'] }),
   ],
 

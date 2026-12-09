@@ -190,59 +190,33 @@ export function NavMenus({ menus }: { menus: NavMenu[] }) {
     const root = rootRef.current
     if (!root || value === '') return
 
-    const trigger = root.querySelector<HTMLElement>(
-      '[data-slot="navigation-menu-trigger"][data-state="open"]',
-    )
-    const menu = menus.find((entry) => entry.label === value)
-    if (!trigger || !menu) return
+    const measure = () => {
+      const trigger = root.querySelector<HTMLElement>(
+        '[data-slot="navigation-menu-trigger"][data-state="open"]',
+      )
+      const menu = menus.find((entry) => entry.label === value)
+      if (!trigger || !menu) return
 
-    const rootLeft = root.getBoundingClientRect().left
-    const triggerRect = trigger.getBoundingClientRect()
-    const GUTTER = 16
+      const rootLeft = root.getBoundingClientRect().left
+      const triggerRect = trigger.getBoundingClientRect()
+      const GUTTER = 16
 
-    /*
-     * ══════════════════════════════════════════════════════════════════════
-     * LE PANNEAU S'ALIGNE SUR LA PREMIÈRE LETTRE, PLUS SUR LE CENTRE
-     * ══════════════════════════════════════════════════════════════════════
-     *
-     * Il se centrait sur le bouton : `triggerRect.left + width / 2`. Un panneau de
-     * 640 px centré sur un intitulé de 90 px déborde alors de 275 px de chaque côté,
-     * et le lien de gauche du panneau se retrouve à gauche du mot qui l'a ouvert.
-     *
-     * Rien ne relie plus visuellement le menu à son déclencheur : on a cliqué sur
-     * « Outils » et le panneau commence sous « Crypto ». L'œil doit refaire le lien à
-     * chaque ouverture.
-     *
-     * Aligné sur le BORD GAUCHE du bouton, le premier lien du panneau tombe sous la
-     * première lettre de l'intitulé. Le lien est immédiat et ne demande aucun effort.
-     *
-     * ⚠️ LE PANNEAU EST BORNÉ À LA FENÊTRE, ET C'EST LE CAS DU DERNIER MENU.
-     * « Plus loin » est le sixième intitulé : aligné à gauche, son panneau de 640 px
-     * sortirait de l'écran par la droite sur une fenêtre de 1 280 px. Le maximum le
-     * ramène alors contre le bord — il perd son alignement exact, ce qui est le
-     * moindre mal comparé à un panneau qu'on ne peut pas lire.
-     */
-    const desired = triggerRect.left - rootLeft
-    const min = GUTTER - rootLeft
-    const max = window.innerWidth - GUTTER - PANEL_TOTAL_WIDTH - rootLeft
+      // Centre le panneau flottant directement sous son déclencheur, borné au viewport.
+      const triggerCenter = triggerRect.left - rootLeft + triggerRect.width / 2
+      const desired = triggerCenter - PANEL_TOTAL_WIDTH / 2
+      const min = GUTTER - rootLeft
+      const max = window.innerWidth - GUTTER - PANEL_TOTAL_WIDTH - rootLeft
+      const left = max < min ? min : Math.min(Math.max(desired, min), max)
 
-    const left = max < min ? min : Math.min(Math.max(desired, min), max)
+      setGeom({
+        left,
+        originX: triggerCenter - left,
+      })
+    }
 
-    /*
-     * ── L'ORIGINE DE L'AGRANDISSEMENT EST LE MILIEU DE L'INTITULÉ ───────────
-     *
-     * Relevé chez la référence : `transform-origin: 48.5px 0px` sur un bouton de
-     * 97 px de large — exactement sa moitié. Le panneau ne grandit donc pas depuis
-     * son coin, il s'ouvre SOUS LE MOT qu'on vient de survoler.
-     *
-     * La soustraction de `left` est ce qui rend la valeur juste quand le panneau a
-     * été ramené contre un bord : `transform-origin` se compte depuis le coin du
-     * panneau, et le bouton n'est alors plus au-dessus de ce coin.
-     */
-    setGeom({
-      left,
-      originX: triggerRect.left - rootLeft + triggerRect.width / 2 - left,
-    })
+    measure()
+    window.addEventListener('resize', measure, { passive: true })
+    return () => window.removeEventListener('resize', measure)
   }, [value, menus])
 
   return (
@@ -321,7 +295,7 @@ export function NavMenus({ menus }: { menus: NavMenu[] }) {
       }
       className="hidden h-10 shrink-0 items-center 2lg:flex"
     >
-      <NavigationMenuList className="gap-0.5">
+      <NavigationMenuList className="gap-0.5 xl:gap-1">
         {menus.map((menu) =>
           /*
            * ── UN MENU SANS PANNEAU EST UN LIEN ─────────────────────────────
@@ -390,7 +364,7 @@ export function NavMenus({ menus }: { menus: NavMenu[] }) {
                 tombe juste et une fraction s'arrondirait au hasard. À 3,2× il dépasse
                 d'un pixel appareil, soit 0,31 px CSS — trois fois moins que l'écart
                 qu'il corrige. */}
-            <NavigationMenuLink asChild className="px-2 pt-[9px] pb-[7px] text-[13px] font-semibold leading-[1.425] text-ink-muted hover:text-ink">
+            <NavigationMenuLink asChild className="inline-flex h-9 items-center rounded-full px-3 text-[13.5px] font-medium leading-none text-ink/85 transition-colors hover:bg-surface-hover hover:text-ink">
                 <Link href={menu.href}>{t(menu.label)}</Link>
               </NavigationMenuLink>
             </NavigationMenuItem>
@@ -404,7 +378,10 @@ export function NavMenus({ menus }: { menus: NavMenu[] }) {
                   voir sa note pour la mesure. Les deux formes vivent sur la MÊME
                   rangée : en corriger une seule remplacerait un défaut d'alignement
                   par un autre, à l'intérieur de la rangée cette fois. */}
-              <NavigationMenuTrigger className="bg-transparent px-2 pt-[9px] pb-[7px] text-[13px] font-semibold leading-[1.425] text-ink-muted hover:bg-transparent hover:text-ink focus:bg-transparent data-[state=open]:bg-transparent data-[state=open]:text-ink">
+              <NavigationMenuTrigger
+                hideChevron
+                className="h-9 rounded-full bg-transparent px-3 text-[13.5px] font-medium leading-none text-ink/85 transition-colors hover:bg-surface-hover hover:text-ink focus:bg-surface-hover data-[state=open]:bg-surface-hover data-[state=open]:text-ink"
+              >
                 {t(menu.label)}
               </NavigationMenuTrigger>
 
@@ -507,13 +484,13 @@ function MenuColumns({ menu }: { menu: NavMenu }) {
                        * qui sait déjà où il va.
                        */
                       title={t(item.description)}
-                      className="group flex items-center gap-2.5 rounded-control px-3 py-2 transition-colors duration-150 hover:bg-surface-muted"
+                      className="group flex items-center gap-2.5 rounded-control px-3 py-2 transition-colors duration-150 hover:bg-surface-hover"
                     >
                       <Icon
                         className="h-4 w-4 shrink-0 text-ink-muted transition-colors duration-150 group-hover:text-brand"
                         aria-hidden="true"
                       />
-                      <span className="truncate text-sm font-medium text-ink">{t(item.label)}</span>
+                      <span className="truncate text-[13.5px] font-medium leading-snug text-ink">{t(item.label)}</span>
                     </Link>
                   ) : (
                     /* Entrée non construite : un <span> et non un lien désactivé, pour

@@ -5,6 +5,7 @@ import { useState } from 'react'
 import type { TokenizedStock } from '@zenkuu/data'
 
 import { usePhrase } from '@/components/locale/ContentProvider'
+import { SafeAvatar } from '@/components/ui/SafeAvatar'
 import { TablePagination } from '@/components/ui/TablePagination'
 import { Link } from '@/i18n/navigation'
 import { DEFAULT_ROWS } from '@/lib/limits'
@@ -86,18 +87,12 @@ export function TokenizedStocksTable({ tokens }: { tokens: TokenizedStock[] }) {
                 </td>
                 <th scope="row" className="px-3 py-2.5 text-left font-medium">
                   <span className="flex items-center gap-2">
-                    {token.image ? (
-                      // eslint-disable-next-line @next/next/no-img-element -- logos distants
-                      <img
-                        src={token.image}
-                        alt=""
-                        aria-hidden="true"
-                        loading="lazy"
-                        width={20}
-                        height={20}
-                        className="h-5 w-5 rounded-pill border border-surface bg-surface-muted object-contain"
-                      />
-                    ) : null}
+                    <SafeAvatar
+                      src={token.image}
+                      name={token.name}
+                      symbol={token.symbol}
+                      size={20}
+                    />
                     <Link
                       href={{ pathname: '/crypto/[id]', params: { id: token.id } }}
                       className="inline-flex items-center text-ink transition-colors hover:text-brand hover:underline"

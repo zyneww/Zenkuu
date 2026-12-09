@@ -135,7 +135,14 @@ export async function toggleWatchlist(input: {
     // Le tableau de bord et la fiche affichent tous deux l'état : les revalider
     // évite qu'un retour arrière montre un bouton dans l'état précédent.
     revalidatePath('/tableau-de-bord')
-    revalidatePath(input.path)
+    if (
+      typeof input.path === 'string' &&
+      input.path.startsWith('/') &&
+      !input.path.startsWith('//') &&
+      input.path.length <= 200
+    ) {
+      revalidatePath(input.path)
+    }
 
     return { ok: true, following: !already }
   } catch {

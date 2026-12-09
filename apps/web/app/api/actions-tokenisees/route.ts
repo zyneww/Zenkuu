@@ -48,7 +48,7 @@ export async function GET(request: Request) {
   const symbol = params.get('symbole')?.trim()
   const name = params.get('nom')?.trim()
 
-  if (!symbol || !name) {
+  if (!symbol || !name || symbol.length > 24 || name.length > 100) {
     return NextResponse.json({ ok: false, reason: 'Symbole ou nom manquant.' }, { status: 400 })
   }
 
@@ -56,7 +56,7 @@ export async function GET(request: Request) {
   if (!tokens.ok || tokens.data.length === 0) {
     return NextResponse.json(
       { ok: false },
-      { headers: { 'Cache-Control': 'private, max-age=300' } },
+      { headers: { 'Cache-Control': 'public, max-age=120, s-maxage=300, stale-while-revalidate=600' } },
     )
   }
 
@@ -93,6 +93,6 @@ export async function GET(request: Request) {
       marketsOmitted: Math.max(0, tokens.data.length - queried.length),
       source: tokens.source,
     },
-    { headers: { 'Cache-Control': 'private, max-age=600' } },
+    { headers: { 'Cache-Control': 'public, max-age=300, s-maxage=600, stale-while-revalidate=1200' } },
   )
 }

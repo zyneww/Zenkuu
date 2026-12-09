@@ -1,0 +1,35 @@
+/*
+ * Thème RootData scopé aux fiches d'actifs ([data-asset-page]).
+ * Séparé de globals.css pour isoler la palette des fiches d'actifs du reste du site
+ * (et préserver les invariants de contraste de `app/palette.test.ts`).
+ */
+[data-asset-page] {
+  --rd-accent: #d97706;
+  --rd-accent-soft: rgba(217, 119, 6, 0.11);
+  --rd-accent-border: rgba(217, 119, 6, 0.28);
+  --color-canvas: #f7f8fa;
+  --color-surface: #ffffff;
+  --color-panel: #ffffff;
+  --color-surface-muted: #eef1f6;
+  --color-surface-hover: #e5e9f2;
+  --color-border-subtle: #e2e8f0;
+  --color-up: #16a34a;
+  --color-down: #dc2626;
+}
+
+.dark [data-asset-page] {
+  --rd-accent: #f59e0b;
+  --rd-accent-soft: rgba(245, 158, 11, 0.14);
+  --rd-accent-border: rgba(245, 158, 11, 0.34);
+  --color-canvas: #1c1e24;
+  --color-surface: #242730;
+  --color-panel: #242730;
+  --color-surface-muted: #20232b;
+  --color-surface-hover: #2d313d;
+  --color-border-subtle: #323642;
+  --color-ink: #f3f4f6;
+  --color-ink-secondary: #c9cdd6;
+  --color-ink-muted: #a1a7b3;
+  --color-up: #22c55e;
+  --color-down: #ef4444;
+}

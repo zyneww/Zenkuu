@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 
 import { getTopNarratives, getTrendingCryptoAssets } from '@zenkuu/data'
+import { guard } from '@/lib/rate-limit'
 
 /**
  * Tendances servies à la demande, pour l'état par défaut de l'overlay de recherche.
@@ -48,7 +49,10 @@ import { getTopNarratives, getTrendingCryptoAssets } from '@zenkuu/data'
  * 26 rem, et la sixième ligne poussait la légende des touches hors de vue sur un
  * portable. Le panneau de l'accueil, lui, en garde six — il a la hauteur pour.
  */
-export async function GET() {
+export async function GET(request: Request) {
+  const limited = guard(request, 'tendances', 60)
+  if (limited) return limited
+
   const [trending, categories] = await Promise.all([
     getTrendingCryptoAssets('eur'),
     getTopNarratives(5),
@@ -60,6 +64,6 @@ export async function GET() {
       indisponible: !trending.ok,
       categories: categories.ok ? categories.data : [],
     },
-    { headers: { 'Cache-Control': 'private, max-age=120' } },
+    { headers: { 'Cache-Control': 'public, max-age=120, s-maxage=300, stale-while-revalidate=600' } },
   )
 }

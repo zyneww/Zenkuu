@@ -38,17 +38,20 @@ export async function GET(request: Request) {
   if (limited) return limited
 
   const id = new URL(request.url).searchParams.get('id')?.trim()
-  if (!id) {
+  if (!id || id.length > 64) {
     return NextResponse.json({ ok: false, reason: 'Identifiant manquant.' }, { status: 400 })
   }
 
   const report = await getTreasuries(id)
   if (!report.ok) {
-    return NextResponse.json({ ok: false }, { headers: { 'Cache-Control': 'private, max-age=300' } })
+    return NextResponse.json(
+      { ok: false },
+      { headers: { 'Cache-Control': 'public, max-age=120, s-maxage=300, stale-while-revalidate=600' } },
+    )
   }
 
   return NextResponse.json(
     { ok: true, report: report.data, source: report.source },
-    { headers: { 'Cache-Control': 'private, max-age=600' } },
+    { headers: { 'Cache-Control': 'public, max-age=300, s-maxage=600, stale-while-revalidate=1200' } },
   )
 }

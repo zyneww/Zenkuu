@@ -84,7 +84,7 @@ export async function AssetChangeStrip({ asset }: { asset: MarketAsset }) {
       `overflow-hidden` sur le cadre : les cellules portent des filets pleine
       hauteur, et sans lui les deux du bord dépasseraient l'arrondi des coins.
     */
-    <dl className="grid grid-cols-3 overflow-hidden rounded-card border border-border-subtle bg-panel sm:grid-cols-6">
+    <dl className="grid grid-cols-3 overflow-hidden rounded-card border border-border-subtle bg-surface sm:grid-cols-6">
       {valeurs.map(({ libelle, valeur }) => (
         /*
           `border-l` sur toutes sauf la première de chaque rangée : le filet
@@ -111,10 +111,10 @@ export async function AssetChangeStrip({ asset }: { asset: MarketAsset }) {
           key={libelle}
           className="border-l border-t border-border-subtle text-center [&:nth-child(-n+3)]:border-t-0 [&:nth-child(3n+1)]:border-l-0 sm:border-t-0 sm:[&:nth-child(3n+1)]:border-l sm:[&:nth-child(1)]:border-l-0"
         >
-          <dt className="border-b border-border-subtle bg-surface px-3 py-1.5 text-micro font-medium leading-tight text-ink-muted">
+          <dt className="border-b border-border-subtle bg-surface-muted/70 px-3 py-2 text-[11px] font-semibold leading-tight text-ink-muted">
             {t(libelle)}
           </dt>
-          <dd className="px-3 py-2 leading-tight">
+          <dd className="px-3 py-2.5 leading-tight">
             {valeur === undefined ? (
               <span className="text-xs text-ink-muted">—</span>
             ) : (

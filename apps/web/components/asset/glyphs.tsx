@@ -41,7 +41,7 @@
  * un repère de couleur qui doit fonctionner dans une ligne de tableau.
  */
 
-import { currencyFlag } from '@/components/settings/flags'
+import { currencyFlag, currencyFlagCode } from '@/components/settings/flags'
 
 /* ── Drapeaux ─────────────────────────────────────────────────────────────── */
 
@@ -256,6 +256,23 @@ function EmojiFlag({ emoji, size }: { emoji: string; size: number }) {
 export function CurrencyFlag({ code, size = 24 }: { code: string; size?: number }) {
   const flag = resolveFlag(code)
   if (!flag) {
+    const svgCode = currencyFlagCode(code)
+    if (svgCode) {
+      return (
+        // eslint-disable-next-line @next/next/no-img-element -- SVG statique local auto-hébergé (/public/flags)
+        <img
+          src={`/flags/${svgCode}.svg`}
+          alt=""
+          width={size}
+          height={size}
+          loading="lazy"
+          decoding="async"
+          aria-hidden="true"
+          className="shrink-0 rounded-full object-cover ring-1 ring-border-subtle"
+          style={{ width: size, height: size }}
+        />
+      )
+    }
     const emoji = currencyFlag(code)
     return emoji ? <EmojiFlag emoji={emoji} size={size} /> : null
   }

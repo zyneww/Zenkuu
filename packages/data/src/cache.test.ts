@@ -162,4 +162,17 @@ describe('createMemoryCache', () => {
     // « rien en cache », ce qu'un test de véracité ferait.
     expect(await store.get('zero')).toBe(0)
   })
+
+  it('évince les entrées les moins récemment utilisées au-delà de maxEntries (LRU)', async () => {
+    const store = createMemoryCache(2)
+    await store.set('a', 1, 60)
+    await store.set('b', 2, 60)
+    // Rafraîchit « a » en tête LRU, « b » devient la plus ancienne
+    expect(await store.get('a')).toBe(1)
+    await store.set('c', 3, 60)
+
+    expect(await store.get('b')).toBeNull()
+    expect(await store.get('a')).toBe(1)
+    expect(await store.get('c')).toBe(3)
+  })
 })

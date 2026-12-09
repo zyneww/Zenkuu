@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 
 import { getSentimentHistory } from '@zenkuu/data'
+import { guard } from '@/lib/rate-limit'
 
 /**
  * ══════════════════════════════════════════════════════════════════════════════
@@ -41,6 +42,9 @@ import { getSentimentHistory } from '@zenkuu/data'
 const PROFONDEURS = new Set([1, 7, 30, 90, 180, 365, 730])
 
 export async function GET(request: Request) {
+  const limited = guard(request, 'sentiment', 60)
+  if (limited) return limited
+
   const params = new URL(request.url).searchParams
   const demande = Number.parseInt(params.get('jours') ?? '', 10)
 
@@ -64,6 +68,6 @@ export async function GET(request: Request) {
     /* Deux minutes côté navigateur : la série est quotidienne, et le cache applicatif
        la tient déjà trente minutes. Ce qu'on évite ici est le second appel du même
        lecteur qui coche puis décoche puis recoche. */
-    { headers: { 'Cache-Control': 'private, max-age=120' } },
+    { headers: { 'Cache-Control': 'public, max-age=120, s-maxage=300, stale-while-revalidate=600' } },
   )
 }

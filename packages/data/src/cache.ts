@@ -62,12 +62,20 @@ interface CacheEntry {
 export function createMemoryCache(maxEntries = 500): CacheStore {
   const store = new Map<string, CacheEntry>()
 
-  function sweep(): void {
-    const now = Date.now()
+  function sweepExpired(now: number): void {
     for (const [key, entry] of store) {
-      // On ne purge qu'au-delà du DÉLAI DE GRÂCE, pas à l'expiration : une entrée
-      // périmée reste le dernier recours si la source tombe.
       if (entry.expiresAt + STALE_GRACE_MS <= now) store.delete(key)
+    }
+  }
+
+  function evictIfNeeded(now: number): void {
+    if (store.size < maxEntries) return
+    sweepExpired(now)
+    // Éviction LRU bornée : les clés les moins récemment utilisées sont en tête de la Map.
+    while (store.size >= maxEntries) {
+      const oldestKey = store.keys().next().value
+      if (oldestKey === undefined) break
+      store.delete(oldestKey)
     }
   }
 
@@ -75,9 +83,10 @@ export function createMemoryCache(maxEntries = 500): CacheStore {
     async get<T>(key: string): Promise<T | null> {
       const entry = store.get(key)
       if (!entry) return null
-      // Expirée : on répond « rien », mais on NE SUPPRIME PLUS. La valeur reste
-      // disponible via `getStale` tant que le délai de grâce court.
       if (entry.expiresAt <= Date.now()) return null
+      // Maintient l'ordre LRU en O(1)
+      store.delete(key)
+      store.set(key, entry)
       return entry.value as T
     },
 
@@ -92,8 +101,13 @@ export function createMemoryCache(maxEntries = 500): CacheStore {
     },
 
     async set<T>(key: string, value: T, ttlSeconds: number): Promise<void> {
-      if (store.size >= maxEntries) sweep()
-      store.set(key, { value, expiresAt: Date.now() + ttlSeconds * 1000 })
+      const now = Date.now()
+      if (store.has(key)) {
+        store.delete(key)
+      } else {
+        evictIfNeeded(now)
+      }
+      store.set(key, { value, expiresAt: now + ttlSeconds * 1000 })
     },
 
     async delete(key: string): Promise<void> {
@@ -112,11 +126,9 @@ export function createMemoryCache(maxEntries = 500): CacheStore {
  */
 const globalForCache = globalThis as unknown as { __zenkuuCache?: CacheStore }
 
-export const cache: CacheStore = globalForCache.__zenkuuCache ?? createMemoryCache()
-
-if (process.env.NODE_ENV !== 'production') {
-  globalForCache.__zenkuuCache = cache
-}
+export const cache: CacheStore = globalForCache.__zenkuuCache ?? createMemoryCache(800)
+// Partagé entre tous les chunks serveur/API du processus en production comme en dev.
+globalForCache.__zenkuuCache = cache
 
 /**
  * Requêtes en vol, pour dédupliquer les appels concurrents sur une même clé.
@@ -135,25 +147,10 @@ const inFlight: Map<string, Promise<unknown>> =
   globalForFlight.__zenkuuInFlight ?? new Map()
 
 if (process.env.NODE_ENV !== 'production') {
-  /*
-   * Table VIDÉE à chaque rechargement à chaud, contrairement au cache juste au-dessus.
-   *
-   * Les deux n'ont pas la même raison de survivre. Le cache doit tenir : le revider à
-   * chaque sauvegarde de fichier ferait retaper la source externe en boucle, et le
-   * quota gratuit n'y résisterait pas. Cette table-ci ne contient que des requêtes de
-   * quelques centaines de millisecondes ; en garder le contenu à travers un
-   * rechargement n'économise rien, et fait courir un risque réel — une promesse créée
-   * par une version PRÉCÉDENTE du module resterait attendue par la nouvelle, corrigée.
-   * C'est ce qui s'est produit ici : une clé rejetée est restée en place après le
-   * correctif, et la fiche concernée est demeurée en panne quand ses voisines
-   * fonctionnaient.
-   *
-   * Le seul coût est un appel sortant dupliqué si deux requêtes identiques encadrent
-   * exactement un rechargement — en développement, et une fois.
-   */
   inFlight.clear()
-  globalForFlight.__zenkuuInFlight = inFlight
 }
+// Déduplication unifiée sur tout le processus en production comme en dev.
+globalForFlight.__zenkuuInFlight = inFlight
 
 /**
  * Lit depuis le cache, sinon exécute `fetcher` une seule fois et mémorise le résultat.

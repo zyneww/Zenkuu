@@ -1,7 +1,7 @@
 import { and, eq, gt, lt, sql } from 'drizzle-orm'
 
 import { getDb } from './client'
-import { accounts, loginCodes, savedScreens, sessions, watchlistItems } from './schema'
+import { accounts, loginCodes, savedScreens, sessions, userPreferences, watchlistItems } from './schema'
 import type { Account } from './schema'
 import type { WatchlistResult } from './watchlist'
 
@@ -151,13 +151,32 @@ export async function deleteAccount(id: string): Promise<WatchlistResult<{ remov
   const db = getDb()
   if (!db) return { ok: false, reason: UNAVAILABLE }
 
-  await db.delete(watchlistItems).where(eq(watchlistItems.userId, id))
-  await db.delete(savedScreens).where(eq(savedScreens.userId, id))
-  await db.delete(sessions).where(eq(sessions.accountId, id))
-
-  const removed = await db.delete(accounts).where(eq(accounts.id, id)).returning({ id: accounts.id })
+  const removed = await db.transaction(async (tx) => {
+    await tx.delete(watchlistItems).where(eq(watchlistItems.userId, id))
+    await tx.delete(savedScreens).where(eq(savedScreens.userId, id))
+    await tx.delete(userPreferences).where(eq(userPreferences.userId, id))
+    await tx.delete(sessions).where(eq(sessions.accountId, id))
+    return tx.delete(accounts).where(eq(accounts.id, id)).returning({ id: accounts.id })
+  })
 
   return { ok: true, data: { removed: removed.length > 0 } }
+}
+
+/**
+ * Supprime toutes les données applicatives d'un utilisateur Better Auth en transaction.
+ * Appelé par le hook `user.deleteUser.beforeDelete` de Better Auth.
+ */
+export async function deleteUserData(userId: string): Promise<WatchlistResult<{ cleared: true }>> {
+  const db = getDb()
+  if (!db) return { ok: false, reason: UNAVAILABLE }
+
+  await db.transaction(async (tx) => {
+    await tx.delete(watchlistItems).where(eq(watchlistItems.userId, userId))
+    await tx.delete(savedScreens).where(eq(savedScreens.userId, userId))
+    await tx.delete(userPreferences).where(eq(userPreferences.userId, userId))
+  })
+
+  return { ok: true, data: { cleared: true } }
 }
 
 /**
@@ -197,24 +216,35 @@ export async function claimAnonymousData(
    * suivi côté compte, la ligne anonyme n'apporte rien. Les orphelines sont
    * supprimées juste après.
    */
-  /* Comptées AVANT le transfert : une fois la colonne réécrite, plus rien ne
-     distingue ces lignes de celles que le compte possédait déjà. */
-  const claimed = await db
-    .select({ id: watchlistItems.id })
-    .from(watchlistItems)
-    .where(eq(watchlistItems.userId, visitorId))
+  const moved = await db.transaction(async (tx) => {
+    const claimed = await tx
+      .select({ id: watchlistItems.id })
+      .from(watchlistItems)
+      .where(eq(watchlistItems.userId, visitorId))
 
-  await db.run(
-    sql`UPDATE OR IGNORE ${watchlistItems} SET ${sql.raw('user_id')} = ${accountId} WHERE ${sql.raw('user_id')} = ${visitorId}`,
-  )
-  await db.delete(watchlistItems).where(eq(watchlistItems.userId, visitorId))
+    await tx.run(
+      sql`UPDATE OR IGNORE ${watchlistItems} SET ${sql.raw('user_id')} = ${accountId} WHERE ${sql.raw('user_id')} = ${visitorId}`,
+    )
+    const remainingDupes = await tx
+      .select({ id: watchlistItems.id })
+      .from(watchlistItems)
+      .where(eq(watchlistItems.userId, visitorId))
+    await tx.delete(watchlistItems).where(eq(watchlistItems.userId, visitorId))
 
-  await db.run(
-    sql`UPDATE OR IGNORE ${savedScreens} SET ${sql.raw('user_id')} = ${accountId} WHERE ${sql.raw('user_id')} = ${visitorId}`,
-  )
-  await db.delete(savedScreens).where(eq(savedScreens.userId, visitorId))
+    await tx.run(
+      sql`UPDATE OR IGNORE ${savedScreens} SET ${sql.raw('user_id')} = ${accountId} WHERE ${sql.raw('user_id')} = ${visitorId}`,
+    )
+    await tx.delete(savedScreens).where(eq(savedScreens.userId, visitorId))
 
-  return { ok: true, data: { moved: claimed.length } }
+    await tx.run(
+      sql`UPDATE OR IGNORE ${userPreferences} SET ${sql.raw('user_id')} = ${accountId} WHERE ${sql.raw('user_id')} = ${visitorId}`,
+    )
+    await tx.delete(userPreferences).where(eq(userPreferences.userId, visitorId))
+
+    return Math.max(0, claimed.length - remainingDupes.length)
+  })
+
+  return { ok: true, data: { moved } }
 }
 
 /* ── Codes de connexion ───────────────────────────────────────────────────── */

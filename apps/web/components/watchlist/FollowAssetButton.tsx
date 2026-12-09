@@ -1,7 +1,7 @@
 'use client'
 
 import { Loader2, Star } from 'lucide-react'
-import { useState, useTransition } from 'react'
+import { useEffect, useState, useTransition } from 'react'
 
 import { usePhrase } from '@/components/locale/ContentProvider'
 import { Button } from '@/components/ui/button'
@@ -9,45 +9,31 @@ import { WATCHLIST_ASSET_LIMIT } from '@/lib/limits'
 import { notifierErreur, notifierSucces } from '@/lib/notify'
 import { toggleWatchlist } from '@/lib/watchlist-actions'
 
-/**
- * ══════════════════════════════════════════════════════════════════════════════
- * « FOLLOW ASSET » — LE SUIVI, EN TOUTES LETTRES, EN TÊTE DE FICHE
- * ══════════════════════════════════════════════════════════════════════════════
- *
- * ── CE QU'IL REMPLACE, ET POURQUOI ───────────────────────────────────────────
- *
- * Une `WatchlistStar` isolée à gauche du logo. Elle convient dans un TABLEAU, où
- * cinquante lignes portent la même commande et où l'icône seule se comprend par
- * répétition. En tête de fiche, elle est seule de son espèce : rien n'apprend au
- * lecteur ce que cette étoile fait avant qu'il ne la survole.
- *
- * Un bouton nommé le dit. C'est la forme que le brief demande, et c'est celle que
- * prennent les références — un libellé, pas un glyphe orphelin.
- *
- * ── LE SUIVI NE DEMANDE PAS DE COMPTE, ET C'EST MESURÉ ───────────────────────
- *
- * ⚠️ LE BRIEF SUPPOSE UNE CONNEXION : « ajout/retrait réel des favoris de
- * l'utilisateur connecté », « si l'utilisateur est non connecté : ouvrir l'overlay
- * de connexion ». Vérifié dans `lib/watchlist-actions.ts` : `toggleWatchlist`
- * appelle `ensureOwnerId()`, dont le commentaire dit — « première écriture du
- * visiteur ⇒ le cookie est créé ici. C'est la seule chose qui tienne lieu
- * d'inscription sur ce site, et elle ne demande rien à personne ».
- *
- * Il n'y a donc AUCUN état « non connecté » à intercepter : suivre un actif crée
- * l'identité au premier clic. Ouvrir un panneau de connexion ici barrerait la route
- * à un geste qui marche déjà, pour une exigence que le code ne porte pas.
- *
- * Le seul empêchement réel est l'absence de base — `available: false` —, et il n'a
- * pas de recours : le bouton se désactive alors en le disant.
- *
- * ── LA BASCULE EST OPTIMISTE, LE RETOUR EST HONNÊTE ──────────────────────────
- *
- * L'état change au clic, avant la réponse : un ajout en liste de suivi est
- * réversible d'un second clic et sans conséquence, ce qui est exactement le cas où
- * l'optimisme se justifie. En cas d'échec, l'état revient ET un toast dit lequel des
- * trois motifs s'applique — le brief l'exige, et la `WatchlistStar` ne le pouvait pas
- * (dans une ligne de tableau, un message déplacerait les lignes suivantes).
- */
+type WatchlistEntryKey = string
+
+let cachedKeys: Set<WatchlistEntryKey> | null = null
+let inflight: Promise<Set<WatchlistEntryKey>> | null = null
+
+async function loadWatchlistKeys(): Promise<Set<WatchlistEntryKey>> {
+  if (cachedKeys !== null) return cachedKeys
+  if (!inflight) {
+    inflight = fetch('/api/suivi', { credentials: 'same-origin' })
+      .then((res) => (res.ok ? res.json() : { entries: [] }))
+      .then((payload: { entries?: { assetClass: string; assetId: string }[] }) => {
+        const set = new Set<WatchlistEntryKey>(
+          (payload.entries ?? []).map((item) => `${item.assetClass}:${item.assetId}`),
+        )
+        cachedKeys = set
+        return set
+      })
+      .catch(() => new Set<WatchlistEntryKey>())
+      .finally(() => {
+        inflight = null
+      })
+  }
+  return inflight
+}
+
 export function FollowAssetButton({
   assetClass,
   assetId,
@@ -56,23 +42,43 @@ export function FollowAssetButton({
   path,
   initialFollowing,
   available,
+  fullWidth = false,
 }: {
   assetClass: string
   assetId: string
   label: string
   symbol?: string
   path: string
-  initialFollowing: boolean
-  /** Le suivi est-il utilisable ? Faux sans base configurée. */
+  /** Optionnel : si omis, l'état est hydraté côté client via `/api/suivi` sans casser l'ISR. */
+  initialFollowing?: boolean
   available: boolean
+  /** Bouton pleine largeur style CoinGecko dans la colonne gauche. */
+  fullWidth?: boolean
 }) {
   const t = usePhrase()
-  const [following, setFollowing] = useState(initialFollowing)
+  const key = `${assetClass}:${assetId}`
+  const [following, setFollowing] = useState(initialFollowing ?? false)
   const [pending, startTransition] = useTransition()
+
+  useEffect(() => {
+    if (!available || initialFollowing !== undefined) return
+    let active = true
+    void loadWatchlistKeys().then((keys) => {
+      if (active) setFollowing(keys.has(key))
+    })
+    return () => {
+      active = false
+    }
+  }, [available, initialFollowing, key])
 
   if (!available) {
     return (
-      <Button size="sm" variant="outline" disabled>
+      <Button
+        size="sm"
+        variant="outline"
+        disabled
+        className={fullWidth ? 'w-full justify-center' : 'shrink-0'}
+      >
         <Star className="size-4" aria-hidden="true" />
         {t('Suivi indisponible')}
       </Button>
@@ -95,11 +101,6 @@ export function FollowAssetButton({
       if (!resultat.ok) {
         setFollowing(precedent)
 
-        /*
-         * Les trois motifs que l'action peut rendre disent trois choses différentes,
-         * et un message unique les confondrait : l'un est définitif, l'un se corrige
-         * en retirant un actif, l'un se réessaie.
-         */
         if (resultat.reason === 'limit-reached') {
           notifierErreur(
             t('Liste de suivi limitée à {n} actifs.').replace(
@@ -123,6 +124,10 @@ export function FollowAssetButton({
       }
 
       setFollowing(resultat.following)
+      if (cachedKeys) {
+        if (resultat.following) cachedKeys.add(key)
+        else cachedKeys.delete(key)
+      }
       notifierSucces(
         resultat.following
           ? t('{nom} ajouté à votre liste de suivi.').replace('{nom}', label)
@@ -134,26 +139,17 @@ export function FollowAssetButton({
   return (
     <Button
       size="sm"
-      /* `default` une fois suivi, `outline` sinon : l'état se lit au remplissage du
-         bouton avant de se lire à son texte. L'étoile pleine le redit — la couleur
-         ne porte jamais seule. */
       variant={following ? 'default' : 'outline'}
       onClick={onClick}
       disabled={pending}
       aria-pressed={following}
-      className="shrink-0"
+      className={fullWidth ? 'h-10 w-full justify-center gap-2 rounded-control font-semibold' : 'shrink-0'}
     >
       {pending ? (
         <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
       ) : (
         <Star className={`size-4 ${following ? 'fill-current' : ''}`} aria-hidden="true" />
       )}
-      {/* ⚠️ « Actif suivi » ET NON « Suivi ». La seconde EXISTAIT DÉJÀ dans la table,
-          traduite « Tracked » pour un tout autre usage, et le bouton affichait donc ce
-          mot-là — mesuré au navigateur avant correction. C'est le risque propre à une
-          table dont le français EST la clé : un mot court finit toujours par servir
-          deux fois. La forme longue est sans ambiguïté, et se lit mieux en face de
-          « Suivre l'actif » : les deux états partagent le même substantif. */}
       {following ? t('Actif suivi') : t('Suivre l’actif')}
     </Button>
   )

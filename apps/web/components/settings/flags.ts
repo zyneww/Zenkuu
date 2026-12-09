@@ -82,3 +82,45 @@ const LANGUAGE_FLAGS: Record<string, string> = {
 export function languageFlag(code: string): string | null {
   return LANGUAGE_FLAGS[code] ?? LANGUAGE_FLAGS[code.split('-')[0] as string] ?? null
 }
+
+/** Codes ISO 3166-1 alpha-2 disponibles en SVG rond dans `/public/flags/{cc}.svg`. */
+const AVAILABLE_FLAG_SVGS = new Set([
+  'us', 'eu', 'cn', 'jp', 'kr', 'tw', 'vn', 'id', 'ru', 'ae', 'ar', 'au', 'bd',
+  'bh', 'bm', 'br', 'ca', 'ch', 'cl', 'cz', 'dk', 'gb', 'ge', 'hk', 'hu', 'il',
+  'in', 'kw', 'lk', 'mm', 'mx', 'my', 'ng', 'no', 'nz', 'ph', 'pk', 'pl', 'sa',
+  'se', 'sg', 'th', 'tr', 'ua', 'za', 'fr', 'de', 'es', 'it', 'nl', 'pt', 'un',
+])
+
+const LANGUAGE_FLAG_CODES: Record<string, string> = {
+  fr: 'fr',
+  en: 'gb',
+  de: 'de',
+  es: 'es',
+  it: 'it',
+  nl: 'nl',
+  pl: 'pl',
+  'pt-BR': 'br',
+  pt: 'pt',
+  ru: 'ru',
+  tr: 'tr',
+  vi: 'vn',
+  zh: 'cn',
+  ja: 'jp',
+}
+
+/** Code fichier SVG dans `/flags/{cc}.svg` pour une devise fiat (ou `null` pour crypto/métaux). */
+export function currencyFlagCode(code: string): string | null {
+  const upper = code.toUpperCase()
+  if (upper === 'EUR') return 'eu'
+  if (upper === 'XDR') return 'un'
+  if (upper.startsWith('X')) return null
+  if (!/^[A-Z]{3}$/.test(upper)) return null
+  const cc = upper.slice(0, 2).toLowerCase()
+  return AVAILABLE_FLAG_SVGS.has(cc) ? cc : null
+}
+
+/** Code fichier SVG dans `/flags/{cc}.svg` pour une langue. */
+export function languageFlagCode(code: string): string | null {
+  const cc = LANGUAGE_FLAG_CODES[code] ?? LANGUAGE_FLAG_CODES[code.split('-')[0] as string]
+  return cc && AVAILABLE_FLAG_SVGS.has(cc) ? cc : null
+}

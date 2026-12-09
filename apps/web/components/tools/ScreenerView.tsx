@@ -10,6 +10,7 @@ import { ArrowDown, ArrowUp, ChevronsUpDown } from 'lucide-react'
 import { Search } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
+import { SafeAvatar } from '@/components/ui/SafeAvatar'
 import { Link } from '@/i18n/navigation'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group'
@@ -750,15 +751,7 @@ export function ScreenerView({
 function Identity({ row }: { row: ScreenerRow }) {
   const body = (
     <>
-      {row.image ? (
-        // eslint-disable-next-line @next/next/no-img-element -- domaines de fournisseurs non déclarés
-        <img
-          src={row.image}
-          alt=""
-          loading="lazy"
-          className="h-[22px] w-[22px] shrink-0 rounded-pill"
-        />
-      ) : null}
+      <SafeAvatar src={row.image} name={row.name} symbol={row.symbol} size={22} />
       {/* `flex-1` sur le nom pousse le symbole contre le bord droit de la colonne. */}
       <span className="min-w-0 flex-1">
         <span className="block truncate font-medium text-ink group-hover:text-brand">

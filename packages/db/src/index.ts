@@ -45,6 +45,7 @@ export {
   deleteAccount,
   deleteAccountSessions,
   deleteSession,
+  deleteUserData,
   findAccountById,
   findAccountByEmail,
   findSessionAccount,
@@ -74,16 +75,22 @@ export {
 } from './news'
 
 export {
+  account,
   accounts,
   loginCodes,
   newsArticles,
   savedScreens,
+  session,
   sessions,
+  user,
   userPreferences,
+  verification,
   watchlistItems,
 } from './schema'
 export type {
   Account,
+  AuthSession,
+  AuthUser,
   LoginCode,
   NewAccount,
   NewNewsArticle,

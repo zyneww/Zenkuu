@@ -507,10 +507,10 @@ export function PriceChartAm({
         }),
       )
       volumeSeries.columns.template.setAll({
-        fill: am5.color(readToken('--color-ink-muted', '#969faf')),
-        fillOpacity: 0.3,
+        fill: am5.color(readToken(color, '#3b82f6')),
+        fillOpacity: 0.22,
         strokeOpacity: 0,
-        width: am5.percent(70),
+        width: am5.percent(76),
       })
     }
 
@@ -875,28 +875,29 @@ export function PriceChartAm({
        dernier point. */
     const lastItem = priceAxis.makeDataItem({ value: 0 })
     priceAxis.createAxisRange(lastItem)
-    lastItem.get('grid')?.setAll({ visible: false })
+    lastItem.get('grid')?.setAll({
+      visible: true,
+      stroke: am5.color(readToken(color, '#3b82f6')),
+      strokeOpacity: 0.65,
+      strokeDasharray: [3, 3],
+    })
     const lastLabel = lastItem.get('label')
     lastLabel?.setAll({
       visible: false,
-      fill: am5.color(readToken('--color-canvas', '#0e0f14')),
+      fill: am5.color('#ffffff'),
       background: am5.RoundedRectangle.new(root, {
-        fill: am5.color(readToken(color, color)),
-        cornerRadiusTL: 4,
-        cornerRadiusTR: 4,
-        cornerRadiusBL: 4,
-        cornerRadiusBR: 4,
+        fill: am5.color(readToken(color, '#3b82f6')),
+        cornerRadiusTL: 5,
+        cornerRadiusTR: 5,
+        cornerRadiusBL: 5,
+        cornerRadiusBR: 5,
       }),
-      /* La pastille du DERNIER cours, sur l'échelle. Un point sous les graduations
-         (12 contre 13) et non deux : elle porte un fond plein, qui la détache déjà —
-         l'aligner exactement sur l'axe la ferait au contraire peser trop lourd. Elle
-         suivait les 10 px de l'ancien axe et se retrouvait, elle, illisible. */
       fontSize: 12,
       fontWeight: '600',
-      paddingLeft: 5,
-      paddingRight: 5,
-      paddingTop: 2,
-      paddingBottom: 2,
+      paddingLeft: 6,
+      paddingRight: 6,
+      paddingTop: 3,
+      paddingBottom: 3,
       centerY: am5.p50,
     })
 

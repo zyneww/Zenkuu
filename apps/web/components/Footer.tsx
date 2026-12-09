@@ -1,229 +1,185 @@
-import { ZenkuuWordmark } from '@/components/BrandMark'
-import { Link } from '@/i18n/navigation'
+import { ArrowUpRight } from 'lucide-react'
 
-import { FOOTER_COLUMNS, LEGAL_LINKS } from '@/content/footer'
+import { ZenkuuMark, ZenkuuWordmark } from '@/components/BrandMark'
+import { FooterBackToTop } from '@/components/FooterBackToTop'
+import {
+  DATA_SOURCES,
+  FOOTER_COLUMNS,
+  LEGAL_LINKS,
+  SOCIAL_LINKS,
+  UTILITY_LINKS,
+} from '@/content/footer'
+import { Link } from '@/i18n/navigation'
 import { getContent, getPhrase } from '@/lib/content'
 
 /**
- * ══════════════════════════════════════════════════════════════════════════════
- * PIED DE PAGE — L'IDENTITÉ À GAUCHE, QUATRE COLONNES À DROITE
- * ══════════════════════════════════════════════════════════════════════════════
- *
- * ── D'OÙ VIENT CETTE FORME ──────────────────────────────────────────────────
- *
- * De tokenomist.ai, relevé au navigateur le 2026-09-04 : un bloc d'identité — la
- * marque puis une phrase qui dit ce que le site fait — occupe la gauche, QUATRE
- * colonnes de liens serrées occupent la droite, et une barre séparée d'un filet
- * ferme le pied avec les droits à gauche et un lien à droite.
- *
- * Mesuré chez elle : intitulés de colonne à 14 px / interligne 20 / graisse 500, un
- * `flex` de conteneur à 128 px de gouttière entre le bloc d'identité et le groupe de
- * colonnes, et quatre pistes d'environ 166 px. Ce sont ces valeurs qui sont posées
- * ici — `xl:gap-32` vaut exactement les 128 px du relevé.
- *
- * ── POURQUOI UN `flex` ET NON UNE GRILLE UNIQUE ─────────────────────────────
- *
- * La version précédente rangeait l'identité et les six colonnes dans UNE grille de
- * sept pistes égales. C'était juste tant que l'identité ne portait qu'un logo. Elle
- * porte maintenant un paragraphe, et un paragraphe n'a aucune raison de faire la
- * largeur d'une colonne de liens : dans une piste de 166 px, la description du site
- * tomberait sur douze lignes.
- *
- * Deux blocs, donc, avec la gouttière mesurée entre eux — c'est la forme de la
- * référence, et c'est celle qui laisse le texte respirer.
- *
- * ── LA COLONNE « PRODUIT » SE REND SUR DEUX PISTES ──────────────────────────
- *
- * Elle porte dix-neuf liens contre six, un et deux pour les trois autres ; la note
- * de `content/footer.ts` explique pourquoi ce déséquilibre est arithmétique et non
- * un oubli. Dix-neuf lignes d'affilée feraient un pied deux fois plus haut que son
- * bloc d'identité ; deux pistes de dix l'alignent dessus.
- *
- * Le seuil est porté par `PISTES_DOUBLES` plutôt que par un test sur le libellé :
- * une colonne longue se rendra ainsi correctement le jour où ce n'est plus
- * « Produit », et une colonne qui raccourcit reviendra seule sur une piste.
- *
- * ── CE QUI RESTE, ET NE PEUT PAS PARTIR ─────────────────────────────────────
- *
- * ⚠️ L'ATTRIBUTION COINGECKO EST CONTRACTUELLE (CGU §4.1.4, police d'au moins 10 px,
- * tous paliers y compris gratuit). Elle avait DISPARU du pied : la note d'en-tête
- * affirmait qu'elle vivait dans la barre légale, mais aucun rendu ne la produisait —
- * seule la page `embed/ticker` la portait encore. Elle est reposée ici, liée vers
- * coingecko.com comme les conditions l'exigent.
- *
- * L'avertissement « lecture seule » est ce qui tient Zenkuu à distance du conseil en
- * investissement : il reste dans la barre du bas, sous les droits.
- *
- * ── LES ICÔNES SOCIALES DEVIENNENT UNE COLONNE ──────────────────────────────
- *
- * Elles formaient une rangée de pastilles à droite de la barre du bas. Le modèle
- * range ses comptes dans une colonne de liens TEXTE nommée « Social », et
- * `FOOTER_COLUMNS` cite désormais `SOCIAL_LINKS` pour la remplir. Un compte social
- * écrit en toutes lettres se lit ; une pastille demande de reconnaître un glyphe.
+ * Pied de page ZENKUU — architecture 4 étages inspirée du Helsinki Design System (HDS) :
+ *   1. Navigation : identité du service + 4 colonnes thématiques équilibrées.
+ *   2. Utility    : raccourcis d'assistance, lien social et bouton « Haut de page ↑ ».
+ *   3. Custom     : transparence des sources de données + avertissement lecture seule.
+ *   4. Base       : socle marque, droits d'auteur, attribution CoinGecko et liens légaux.
  */
-
-/**
- * À partir de combien de liens une colonne se scinde en deux pistes.
- *
- * Dix : c'est la hauteur du bloc d'identité — marque plus trois lignes de
- * description — au-delà de laquelle une colonne commence à tirer le pied vers le bas
- * toute seule.
- */
-const PISTES_DOUBLES = 10
-
 export async function Footer() {
   const fr = await getContent()
   const t = await getPhrase()
+  const year = new Date().getFullYear()
 
   return (
-    /* ── LE PIED NE SE DÉTACHE PAS DU FOND ────────────────────────────────
-       Il portait `bg-surface` : un pavé plus clair que la page, sur toute la
-       largeur, à la fin de chaque écran. Relevé le 2026-08-30 sur la référence :
-       son `<footer>` n'a AUCUN fond propre — la couleur qu'on y voit est celle du
-       `<body>`. Ce qui sépare le pied du contenu est le seul filet.
-
-       ⚠️ ET NON UN FOND SOMBRE FIXE. Le brief décrit « fond sombre » parce que la
-       capture est prise sur un site qui n'a qu'un thème. Zenkuu en a deux : un pied
-       toujours sombre poserait un pavé noir en bas d'une page claire. La réponse
-       retenue est de SUIVRE LE THÈME — les jetons ci-dessous le font seuls. */
-    <footer className="mt-8 border-t-[1.25px] border-border-subtle pb-[60px] sm:pb-0">
-      <div className="shell-footer flex flex-col gap-10 py-10 lg:flex-row lg:items-start lg:gap-16 xl:gap-32">
-        <div className="flex max-w-[26rem] flex-col gap-4 lg:w-[20rem] lg:shrink-0 xl:w-[22rem]">
-          <ZenkuuWordmark className="h-5 w-auto text-ink" />
-          <p className="text-sm leading-relaxed text-ink-muted">{fr.site.description}</p>
+    <footer
+      data-hds-footer=""
+      className="mt-14 border-t border-border-subtle bg-surface/60 pb-[64px] text-ink transition-colors sm:pb-0"
+    >
+      {/* ── ÉTAGE 1 : HDS NAVIGATION ──────────────────────────────────────── */}
+      <div className="shell-footer py-10 lg:py-12">
+        <div className="mb-8 flex flex-col gap-3 border-b border-border-subtle pb-7 sm:flex-row sm:items-end sm:justify-between">
+          <div className="space-y-2">
+            <Link
+              href="/"
+              className="inline-flex items-center text-ink transition-opacity hover:opacity-80"
+              aria-label={fr.site.name}
+            >
+              <ZenkuuWordmark className="h-5 w-auto sm:h-6" />
+            </Link>
+            <p className="max-w-xl text-sm leading-relaxed text-ink-muted">
+              {fr.site.description}
+            </p>
+          </div>
         </div>
 
-        {/* ══════════════════════════════════════════════════════════════════
-            LES QUATRE COLONNES
-
-            ── LA HIÉRARCHIE TIENT EN UNE COULEUR ──────────────────────────
-
-            Le TITRE est à l'encre pleine, les LIENS à l'encre atténuée. Pas deux
-            teintes sans rapport — une encre et sa dilution, ce que `text-ink` et
-            `text-ink-muted` portent déjà dans les deux thèmes. C'est ce qui fait
-            qu'on lit d'abord les quatre titres, puis la colonne choisie, au lieu
-            de lire vingt-huit liens.
-
-            ── LES PISTES NE SONT PAS ÉGALES ───────────────────────────────
-
-            `2fr` pour la première, `1fr` pour les trois autres : « Produit » se rend
-            sur deux pistes internes, il lui faut donc deux fois la largeur. Des
-            pistes égales l'auraient écrasé sur des colonnes de 83 px.
-
-            ⚠️ LA TRANSITION EST DÉJÀ POSÉE. `color 0.15s` est le filet de sécurité
-            de `globals.css` sur tout `<a>` : rien à écrire ici. */}
-        <div className="grid flex-1 grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-[2fr_1fr_1fr_1fr] sm:gap-x-12">
-          {FOOTER_COLUMNS.map((column) => {
-            const large = column.links.length >= PISTES_DOUBLES
-
-            return (
-              <nav
-                key={column.label}
-                aria-label={t(column.label)}
-                /* La colonne large prend les deux pistes du téléphone : c'est ce qui
-                   permet à sa liste de s'y rendre elle-même sur deux tracks. */
-                className={`flex flex-col gap-4${large ? ' col-span-2 sm:col-span-1' : ''}`}
-              >
-                {/* `<h2>` malgré l'apparence discrète : la synthèse vocale s'en sert
-                    pour sauter d'une colonne à l'autre, et un texte en encre pleine
-                    n'est pas une structure. La graisse n'a jamais fait le titre — la
-                    balise si. 14 px / graisse 500, les valeurs du relevé. */}
-                <h2 className="text-sm font-medium leading-5 text-ink">{t(column.label)}</h2>
-
-                {/* ⚠️ LE SENS DE REMPLISSAGE EST EXPLICITE, ET IL A DÛ L'ÊTRE.
-                    Une grille à deux colonnes remplit EN LIGNE : les dix-neuf liens
-                    de « Produit » se lisaient alors en travers — classes d'actifs et
-                    outils alternant d'une piste à l'autre — alors que l'ordre du
-                    tableau les groupe par famille du haut vers le bas. Mesuré au
-                    navigateur avant correction.
-
-                    `grid-flow-col` avec un nombre de rangées CALCULÉ remplit la
-                    première piste avant d'entamer la seconde. Le calcul plutôt qu'un
-                    `grid-rows-10` figé : une liste qui grandit passerait sinon à une
-                    troisième piste sans que personne ne le demande. */}
-                <ul
-                  className={
-                    large ? 'grid grid-flow-col gap-x-8 gap-y-3' : 'flex flex-col gap-3'
-                  }
-                  style={
-                    large
-                      ? {
-                          gridTemplateRows: `repeat(${Math.ceil(column.links.length / 2)}, auto)`,
-                        }
-                      : undefined
-                  }
-                >
-                  {column.links.map((link) => (
-                    /* La clé passe du `href` au libellé : un `href` n'est plus
-                       forcément une chaîne — une route à paramètre s'écrit en objet
-                       — et les libellés sont uniques dans une colonne. */
-                    <li key={link.label}>
-                      {/* Le branchement suit l'union de `FooterLink` : c'est lui qui
-                          rétrécit `href`, et c'est pourquoi une URL absolue ne peut
-                          pas atterrir dans un `<Link>`. */}
-                      {link.external ? (
-                        <a
-                          href={link.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-sm text-ink-muted hover:text-ink"
-                        >
-                          {t(link.label)}
-                        </a>
-                      ) : (
-                        <Link href={link.href} className="text-sm text-ink-muted hover:text-ink">
-                          {t(link.label)}
-                        </Link>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-            )
-          })}
+        <div className="grid grid-cols-2 gap-x-8 gap-y-9 md:grid-cols-4 lg:gap-x-12">
+          {FOOTER_COLUMNS.map((column) => (
+            <nav key={column.label} aria-label={t(column.label)} className="flex flex-col gap-3.5">
+              <h2 className="text-[13px] font-semibold tracking-tight text-ink">
+                {t(column.label)}
+              </h2>
+              <ul className="flex flex-col gap-2.5">
+                {column.links.map((link) => (
+                  <li key={link.label}>
+                    {link.external ? (
+                      <a
+                        href={link.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-[13.5px] leading-snug text-ink-muted transition-colors hover:text-ink hover:underline underline-offset-4"
+                      >
+                        <span>{t(link.label)}</span>
+                        <ArrowUpRight className="size-3 shrink-0 opacity-60" aria-hidden="true" />
+                      </a>
+                    ) : (
+                      <Link
+                        href={link.href}
+                        className="inline-block text-[13.5px] leading-snug text-ink-muted transition-colors hover:text-ink hover:underline underline-offset-4"
+                      >
+                        {t(link.label)}
+                      </Link>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
         </div>
       </div>
 
-      {/* ══════════════════════════════════════════════════════════════════════
-          LA BARRE DU BAS — DROITS À GAUCHE, LIEN À DROITE
-
-          C'est la forme du modèle. Ce qu'il met à droite est « Terms of Service » ;
-          cette page N'EXISTE PAS ici, et un 404 depuis le pied de page est le pire
-          endroit où en avoir un — c'est là qu'on va quand on cherche justement les
-          conditions. `LEGAL_LINKS` porte donc les pages réelles qui répondent à la
-          question posée à cet endroit.
-
-          L'attribution CoinGecko accompagne les droits plutôt que d'occuper une
-          ligne à elle : les deux disent qui publie, et elle doit rester lisible
-          (10 px minimum contractuels — `text-xs` en fait 12).
-          ══════════════════════════════════════════════════════════════════════ */}
+      {/* ── ÉTAGE 2 : HDS UTILITY (liens rapides, social, Haut de page) ───── */}
       <div className="border-t border-border-subtle">
-        <div className="shell-footer flex flex-col gap-4 py-6 sm:flex-row sm:items-start sm:justify-between">
-          <div>
-            <p className="flex flex-wrap items-center gap-x-2 text-xs text-ink">
-              <span>
-                {t('ZENKUU © {annee}').replace('{annee}', String(new Date().getFullYear()))}
-              </span>
-              <span aria-hidden className="text-ink-muted">
-                ·
-              </span>
-              <a
-                href="https://www.coingecko.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-ink-muted hover:text-ink"
-              >
-                {fr.footer.poweredByCoinGecko}
-              </a>
-            </p>
-            {/* La mention de non-conseil reste avec les droits : les deux disent qui
-                parle et à quel titre, elles se lisent ensemble. */}
-            <p className="mt-2 max-w-2xl text-xs leading-relaxed text-ink-muted">
-              {fr.footer.disclaimer}
-            </p>
+        <div className="shell-footer flex flex-col gap-4 py-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2.5">
+            {UTILITY_LINKS.map((link) =>
+              link.external ? (
+                <a
+                  key={link.label}
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[13px] font-medium text-ink-secondary transition-colors hover:text-ink hover:underline underline-offset-4"
+                >
+                  {t(link.label)}
+                </a>
+              ) : (
+                <Link
+                  key={link.label}
+                  href={link.href}
+                  className="text-[13px] font-medium text-ink-secondary transition-colors hover:text-ink hover:underline underline-offset-4"
+                >
+                  {t(link.label)}
+                </Link>
+              ),
+            )}
+
+            {SOCIAL_LINKS.length > 0 ? (
+              <div className="flex items-center gap-3 border-l border-border-subtle pl-5">
+                {SOCIAL_LINKS.map((social) => {
+                  const Icon = social.icon
+                  return (
+                    <a
+                      key={social.label}
+                      href={social.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${social.label} (${social.handle})`}
+                      className="inline-flex items-center gap-1.5 text-[13px] font-medium text-ink-secondary transition-colors hover:text-ink"
+                    >
+                      <Icon className="size-4 shrink-0" />
+                      <span>{social.handle}</span>
+                    </a>
+                  )
+                })}
+              </div>
+            ) : null}
           </div>
 
-          <ul className="flex shrink-0 items-center gap-4">
+          <FooterBackToTop />
+        </div>
+      </div>
+
+      {/* ── ÉTAGE 3 : HDS CUSTOM (Sources & Mention lecture seule) ────────── */}
+      <div className="border-t border-border-subtle">
+        <div className="shell-footer flex flex-col gap-3 py-5 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="font-semibold text-ink-secondary">{t('Sources de données')} :</span>
+            {DATA_SOURCES.map((source) =>
+              source.external ? (
+                <a
+                  key={source.label}
+                  href={source.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-md border border-border-subtle bg-canvas px-2 py-0.5 text-xs font-medium text-ink-muted transition-colors hover:border-ink/25 hover:text-ink"
+                >
+                  <span>{source.label}</span>
+                  <ArrowUpRight className="size-2.5 opacity-60" aria-hidden="true" />
+                </a>
+              ) : null,
+            )}
+          </div>
+
+          <p className="max-w-2xl text-xs leading-relaxed text-ink-muted lg:text-right">
+            {fr.footer.disclaimer}
+          </p>
+        </div>
+      </div>
+
+      {/* ── ÉTAGE 4 : HDS BASE (Socle légal, droits & attribution) ────────── */}
+      <div className="border-t border-border-subtle bg-surface-muted/50">
+        <div className="shell-footer flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between sm:pr-14">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-ink-muted">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-ink">
+              <ZenkuuMark className="size-4" />
+              {t('ZENKUU © {annee}').replace('{annee}', String(year))}
+            </span>
+            <span aria-hidden="true">·</span>
+            <a
+              href="https://www.coingecko.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="transition-colors hover:text-ink hover:underline underline-offset-4"
+            >
+              {fr.footer.poweredByCoinGecko}
+            </a>
+          </div>
+
+          <ul className="flex flex-wrap items-center gap-x-5 gap-y-1">
             {LEGAL_LINKS.map((link) => (
               <li key={link.label}>
                 {link.external ? (
@@ -231,17 +187,28 @@ export async function Footer() {
                     href={link.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-xs text-ink-muted hover:text-ink"
+                    className="text-xs font-medium text-ink-muted transition-colors hover:text-ink hover:underline underline-offset-4"
                   >
                     {t(link.label)}
                   </a>
                 ) : (
-                  <Link href={link.href} className="text-xs text-ink-muted hover:text-ink">
+                  <Link
+                    href={link.href}
+                    className="text-xs font-medium text-ink-muted transition-colors hover:text-ink hover:underline underline-offset-4"
+                  >
                     {t(link.label)}
                   </Link>
                 )}
               </li>
             ))}
+            <li>
+              <Link
+                href="/a-propos"
+                className="text-xs font-medium text-ink-muted transition-colors hover:text-ink hover:underline underline-offset-4"
+              >
+                {t('À propos')}
+              </Link>
+            </li>
           </ul>
         </div>
       </div>
